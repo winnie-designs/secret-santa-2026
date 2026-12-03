@@ -9,6 +9,7 @@ import type { EventView } from "@/lib/types";
 import { Board } from "./Board";
 import { HostSettings, type HostTab } from "./HostSettings";
 import { Icon } from "./Icon";
+import { QrCode } from "./QrCode";
 import { Avatar, BackButton, Button, Field, Friends, IconButton, ImagePicker, Logo, Modal, Quiet, Scribble, Shine, Sketch, useToast } from "./ui";
 import { Wishlist } from "./Wishlist";
 
@@ -517,6 +518,7 @@ function ProfileModal({ view, act, myKey, onClose }: { view: EventView; act: Act
   const [busy, setBusy] = useState(false);
   const inDraw = !!view.me.participantId;
   const link = myKey ? personalLink(view.id, myKey) : null;
+  const [showQr, setShowQr] = useState(false);
 
   return (
     <Modal open onClose={onClose} title="Your profile">
@@ -544,11 +546,23 @@ function ProfileModal({ view, act, myKey, onClose }: { view: EventView; act: Act
           <div className="stack" style={{ gap: 6 }}>
             <span className="field-label">{view.host ? "Your host link" : "Your private link"}</span>
             <span className="small muted">Open it on another device to get back in. Don’t share it.</span>
-            <div>
+            <div className="row wrap" style={{ gap: 18 }}>
               <Quiet icon="copy" onClick={async () => toast((await copy(link)) ? "Link copied." : "Couldn’t copy.")}>
                 Copy link
               </Quiet>
+              <Quiet icon="qr" aria-expanded={showQr} onClick={() => setShowQr((v) => !v)}>
+                {showQr ? "Hide QR code" : "Show QR code"}
+              </Quiet>
             </div>
+            {showQr && (
+              <div className="qr-panel">
+                <QrCode value={link} label={`QR code for your ${view.host ? "host" : "private"} link`} />
+                <span className="small muted">
+                  Point your phone’s camera at this and tap the link that pops up. It opens secret santeddy there, signed
+                  in as you.
+                </span>
+              </div>
+            )}
           </div>
         )}
         {error && <span className="field-error">{error}</span>}
