@@ -67,6 +67,24 @@ export const origin = () => (typeof window === "undefined" ? "" : window.locatio
 /** The link in the invite email: always opens "Make your profile", even on a device already signed in. */
 export const inviteLink = (id: string) => `${origin()}/e/${id}?join`;
 export const personalLink = (id: string, key: string) => `${origin()}/e/${id}?k=${key}`;
+
+/** Opened from a home-screen icon rather than in the browser. */
+export const isHomeScreenApp = () =>
+  typeof window !== "undefined" &&
+  ((navigator as Navigator & { standalone?: boolean }).standalone === true ||
+    window.matchMedia("(display-mode: standalone)").matches);
+
+/**
+ * iPhone and iPad Safari: Add to Home Screen saves whatever address is showing, and the home-screen
+ * app can't see what Safari remembers. So there the private link stays in the address bar, and the
+ * icon opens signed in.
+ */
+export const keepsLinkInAddress = () => {
+  if (typeof window === "undefined" || isHomeScreenApp()) return false;
+  const ua = navigator.userAgent;
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+};
+
 export const isLocalhost = () =>
   typeof window !== "undefined" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
 

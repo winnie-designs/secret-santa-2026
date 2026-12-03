@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { focusStyle } from "@/lib/picture";
-import { api } from "@/lib/client";
+import { api, isHomeScreenApp } from "@/lib/client";
 import { longDate, money } from "@/lib/format";
 import type { PublicEvent } from "@/lib/types";
 import { Button, Field, ImagePicker, Lights, Sketch } from "./ui";
@@ -24,6 +24,8 @@ export function JoinForm({
   const [avatar, setAvatar] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Only ever drawn in the browser (the page shows "loading" on the server), so this is safe to read here.
+  const inApp = isHomeScreenApp();
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -61,6 +63,13 @@ export function JoinForm({
         {keyRejected && (
           <Sketch className="notice-line" stroke="var(--red-ink)">
             That private link isn’t active anymore. Join below, or ask {pub.organizerName} for a fresh one.
+          </Sketch>
+        )}
+
+        {inApp && !keyRejected && (
+          <Sketch className="notice-line" stroke="var(--ink)">
+            Already joined in Safari? This icon can’t see that. Remove it, open your private link in Safari, and add
+            it to your home screen again.
           </Sketch>
         )}
 

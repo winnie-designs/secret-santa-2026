@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, act as postAction, api, clearKey, getKey, remember, setKey } from "./client";
+import { ApiError, act as postAction, api, clearKey, getKey, isHomeScreenApp, keepsLinkInAddress, remember, setKey } from "./client";
 import type { EventView, PublicEvent } from "./types";
 
 type State =
@@ -22,6 +22,27 @@ export function useEvent(id: string, opts: { poll?: boolean } = {}) {
   const joiningRef = useRef(false);
   const [alreadyIn, setAlreadyIn] = useState(false);
 
+  // Keeps the address bar in step with the sign-in: drops ?join once it no longer applies, and on iPhone
+  // Safari shows the private link (?k=…) so Add to Home Screen saves an icon that opens signed in.
+  const showAddress = useCallback((k: string | null) => {
+    const url = new URL(window.location.href);
+    const params = url.searchParams;
+    let changed = false;
+    if (!joiningRef.current && params.has("join")) {
+      params.delete("join");
+      changed = true;
+    }
+    const wanted = k && !joiningRef.current && keepsLinkInAddress() ? k : null;
+    if (wanted && params.get("k") !== wanted) {
+      params.set("k", wanted);
+      changed = true;
+    } else if (!wanted && params.has("k")) {
+      params.delete("k");
+      changed = true;
+    }
+    if (changed) window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }, []);
+
   const load = useCallback(async () => {
     try {
       const r = await api<{ view?: EventView; public?: PublicEvent; keyRejected?: boolean }>(`/api/events/${id}`, {
@@ -35,29 +56,28 @@ export function useEvent(id: string, opts: { poll?: boolean } = {}) {
           clearKey(id);
           keyRef.current = null;
           setKeyState(null);
+          showAddress(null);
         }
         setState({ status: "public", pub: r.public, keyRejected: !!r.keyRejected });
       }
     } catch (e) {
       setState({ status: "missing", error: (e as Error).message });
     }
-  }, [id]);
+  }, [id, showAddress]);
 
-  // A private link (?k=…) is saved on this device, then tidied out of the address bar.
+  // A private link (?k=…) is saved on this device. Outside iPhone Safari it's then tidied out of the address bar.
   useEffect(() => {
     const url = new URL(window.location.href);
     const fromUrl = url.searchParams.get("k");
-    if (fromUrl) {
-      setKey(id, fromUrl);
-      url.searchParams.delete("k");
-      window.history.replaceState(null, "", url.pathname + url.search);
-    }
+    if (fromUrl) setKey(id, fromUrl);
     keyRef.current = getKey(id);
     setKeyState(keyRef.current);
-    joiningRef.current = url.searchParams.has("join");
+    // A home-screen icon saved from the invite link keeps ?join forever; once signed in, it opens the dashboard.
+    joiningRef.current = url.searchParams.has("join") && !(isHomeScreenApp() && keyRef.current);
     setAlreadyIn(joiningRef.current && !!keyRef.current);
+    showAddress(keyRef.current);
     load();
-  }, [id, load]);
+  }, [id, load, showAddress]);
 
   const live = state.status === "view";
   useEffect(() => {
@@ -74,19 +94,15 @@ export function useEvent(id: string, opts: { poll?: boolean } = {}) {
   const signIn = useCallback(
     (newKey: string) => {
       // Joined: from now on this device opens their own dashboard.
-      if (joiningRef.current) {
-        joiningRef.current = false;
-        setAlreadyIn(false);
-        const url = new URL(window.location.href);
-        url.searchParams.delete("join");
-        window.history.replaceState(null, "", url.pathname + url.search);
-      }
+      joiningRef.current = false;
+      setAlreadyIn(false);
       setKey(id, newKey);
       keyRef.current = newKey;
       setKeyState(newKey);
+      showAddress(newKey);
       return load();
     },
-    [id, load],
+    [id, load, showAddress],
   );
 
   const act = useCallback(
