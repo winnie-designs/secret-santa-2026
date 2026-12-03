@@ -9,7 +9,7 @@ import { LinkButton } from "@/components/ui";
 
 export default function EventPage() {
   const { id } = useParams<{ id: string }>();
-  const { state, act, signIn, key } = useEvent(id, { poll: true });
+  const { state, act, signIn, key, alreadyIn } = useEvent(id, { poll: true });
 
   if (state.status === "loading") return null;
 
@@ -26,7 +26,7 @@ export default function EventPage() {
       </main>
     );
 
-  if (state.status === "public") return <JoinForm pub={state.pub} keyRejected={state.keyRejected} onJoined={signIn} />;
+  if (state.status === "public") return <JoinForm pub={state.pub} keyRejected={state.keyRejected} alreadyIn={alreadyIn} onJoined={signIn} />;
 
   const view = state.view;
   return (

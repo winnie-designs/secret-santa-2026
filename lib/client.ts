@@ -57,7 +57,8 @@ export const act = (id: string, key: string, body: { type: string } & Record<str
   api<{ view: EventView }>(`/api/events/${id}/action`, { body, key }).then((r) => r.view);
 
 export const origin = () => (typeof window === "undefined" ? "" : window.location.origin);
-export const inviteLink = (id: string) => `${origin()}/e/${id}`;
+/** The link in the invite email: always opens "Make your profile", even on a device already signed in. */
+export const inviteLink = (id: string) => `${origin()}/e/${id}?join`;
 export const personalLink = (id: string, key: string) => `${origin()}/e/${id}?k=${key}`;
 export const isLocalhost = () =>
   typeof window !== "undefined" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);

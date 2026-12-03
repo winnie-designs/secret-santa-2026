@@ -18,11 +18,14 @@ export function useEvent(id: string, opts: { poll?: boolean } = {}) {
   const [state, setState] = useState<State>({ status: "loading" });
   const [key, setKeyState] = useState<string | null>(null);
   const keyRef = useRef<string | null>(null);
+  // Opened from an invite link (?join): show the sign-up screen, whoever this device is signed in as.
+  const joiningRef = useRef(false);
+  const [alreadyIn, setAlreadyIn] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const r = await api<{ view?: EventView; public?: PublicEvent; keyRejected?: boolean }>(`/api/events/${id}`, {
-        key: keyRef.current,
+        key: joiningRef.current ? null : keyRef.current,
       });
       if (r.view) {
         setState({ status: "view", view: r.view });
@@ -51,6 +54,8 @@ export function useEvent(id: string, opts: { poll?: boolean } = {}) {
     }
     keyRef.current = getKey(id);
     setKeyState(keyRef.current);
+    joiningRef.current = url.searchParams.has("join");
+    setAlreadyIn(joiningRef.current && !!keyRef.current);
     load();
   }, [id, load]);
 
@@ -68,6 +73,14 @@ export function useEvent(id: string, opts: { poll?: boolean } = {}) {
 
   const signIn = useCallback(
     (newKey: string) => {
+      // Joined: from now on this device opens their own dashboard.
+      if (joiningRef.current) {
+        joiningRef.current = false;
+        setAlreadyIn(false);
+        const url = new URL(window.location.href);
+        url.searchParams.delete("join");
+        window.history.replaceState(null, "", url.pathname + url.search);
+      }
       setKey(id, newKey);
       keyRef.current = newKey;
       setKeyState(newKey);
@@ -91,5 +104,5 @@ export function useEvent(id: string, opts: { poll?: boolean } = {}) {
     [id, load],
   );
 
-  return { state, key, load, act, signIn };
+  return { state, key, load, act, signIn, alreadyIn };
 }

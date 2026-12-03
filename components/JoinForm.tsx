@@ -9,10 +9,13 @@ import { Button, Field, ImagePicker, Lights, Sketch } from "./ui";
 export function JoinForm({
   pub,
   keyRejected,
+  alreadyIn = false,
   onJoined,
 }: {
   pub: PublicEvent;
   keyRejected: boolean;
+  /** Opened from an invite link on a device that's already signed in to this exchange (e.g. the host's). */
+  alreadyIn?: boolean;
   onJoined: (key: string) => Promise<void>;
 }) {
   const [name, setName] = useState("");
@@ -65,6 +68,16 @@ export function JoinForm({
         {keyRejected && (
           <Sketch className="notice-line" stroke="var(--red-ink)">
             That private link isn’t active anymore. Join below, or ask {pub.organizerName} for a fresh one.
+          </Sketch>
+        )}
+
+        {alreadyIn && (
+          <Sketch className="notice-line" stroke="var(--ink)">
+            This device is already signed in to this exchange.{" "}
+            {/* A full page load, so the page drops the invite view and opens the dashboard. */}
+            <a href={`/e/${pub.id}`}>
+              Go to my dashboard
+            </a>
           </Sketch>
         )}
 
