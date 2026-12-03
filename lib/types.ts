@@ -43,7 +43,8 @@ export type Notice = {
 };
 
 /** Which part of a picture stays in view when it's cropped, as percentages (50/50 is the middle). */
-export type Focus = { x: number; y: number };
+/** Which part of a picture shows in its frame: x/y in percent (0 = left/top), z = zoom (1 to 3, 1 when missing). */
+export type Focus = { x: number; y: number; z?: number };
 
 export type EventRecord = {
   id: string;

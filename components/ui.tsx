@@ -14,6 +14,7 @@ import {
   useState,
 } from "react";
 import { shrinkImage } from "@/lib/image";
+import { focusStyle } from "@/lib/picture";
 import type { Focus } from "@/lib/types";
 import { Icon } from "./Icon";
 
@@ -815,7 +816,7 @@ export function ImagePicker({
   max?: number;
   /** Width / height of the frame, matching where the picture is shown. */
   aspect?: number;
-  /** Which part of the picture stays in view; drag the picture to change it. */
+  /** Which part of the picture stays in view; drag the picture (and use the zoom slider) to change it. */
   focus?: Focus;
   onFocusChange?: (f: Focus) => void;
 }) {
@@ -827,6 +828,7 @@ export function ImagePicker({
   const wasDrag = useRef(false);
   const movable = !!value && !!onFocusChange;
   const f = focus ?? { x: 50, y: 50 };
+  const zoom = f.z ?? 1;
 
   async function pick(file?: File) {
     if (!file) return;
@@ -839,14 +841,15 @@ export function ImagePicker({
     }
   }
 
-  /** How far the picture spills past the frame, in pixels, on each side combined. */
+  /** How far the picture (zoomed) spills past the frame, in pixels, on each side combined. */
   function spill() {
     const el = img.current;
     const box = el?.parentElement;
     if (!el || !box || !el.naturalWidth) return { ow: 0, oh: 0 };
-    const scale = Math.max(box.clientWidth / el.naturalWidth, box.clientHeight / el.naturalHeight);
+    const scale = Math.max(box.clientWidth / el.naturalWidth, box.clientHeight / el.naturalHeight) * zoom;
     return { ow: el.naturalWidth * scale - box.clientWidth, oh: el.naturalHeight * scale - box.clientHeight };
   }
+  const setZoom = (z: number) => onFocusChange?.({ ...f, z: Math.round(Math.min(3, Math.max(1, z)) * 100) / 100 });
   const clamp = (n: number) => Math.round(Math.min(100, Math.max(0, n)));
 
   return (
@@ -872,7 +875,7 @@ export function ImagePicker({
           if (!d.moved && Math.hypot(dx, dy) < 4) return;
           d.moved = true;
           setDragging(true);
-          onFocusChange!({ x: d.ow > 0 ? clamp(d.fx - (dx / d.ow) * 100) : 50, y: d.oh > 0 ? clamp(d.fy - (dy / d.oh) * 100) : 50 });
+          onFocusChange!({ ...f, x: d.ow > 0 ? clamp(d.fx - (dx / d.ow) * 100) : 50, y: d.oh > 0 ? clamp(d.fy - (dy / d.oh) * 100) : 50 });
         }}
         onPointerUp={() => {
           wasDrag.current = !!drag.current?.moved;
@@ -892,23 +895,28 @@ export function ImagePicker({
         }}
         onKeyDown={(e) => {
           if (!movable) return;
+          if (e.key === "+" || e.key === "=" || e.key === "-") {
+            e.preventDefault();
+            setZoom(zoom + (e.key === "-" ? -0.1 : 0.1));
+            return;
+          }
           const step = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key];
           if (!step) return;
           e.preventDefault();
-          onFocusChange!({ x: clamp(f.x + step[0]), y: clamp(f.y + step[1]) });
+          onFocusChange!({ ...f, x: clamp(f.x + step[0]), y: clamp(f.y + step[1]) });
         }}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
           pick(e.dataTransfer.files?.[0]);
         }}
-        aria-label={value ? (movable ? "Change picture, or use the arrow keys to move it" : "Change picture") : label}
+        aria-label={value ? (movable ? "Change picture, or use the arrow keys to move it and + or − to zoom" : "Change picture") : label}
       >
         <Scribble shape={round ? "circle" : "rounded"} radius={16} stroke="var(--faint)" roughness={1.6} />
         <span className="picker-inner">
           {value ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img ref={img} src={value} alt="" draggable={false} style={{ objectPosition: `${f.x}% ${f.y}%` }} />
+            <img ref={img} src={value} alt="" draggable={false} style={focusStyle(f)} />
           ) : (
             <span style={{ display: "grid", justifyItems: "center", gap: 6, padding: 12, textAlign: "center" }}>
               <Icon name="image" size={24} />
@@ -921,9 +929,23 @@ export function ImagePicker({
         </span>
       </button>
       <input ref={input} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
+      {movable && (
+        <label className="zoom-row">
+          <span className="small muted">Zoom</span>
+          <input
+            type="range"
+            min={1}
+            max={3}
+            step={0.01}
+            value={zoom}
+            onChange={(e) => setZoom(Number(e.target.value))}
+            aria-label="Zoom the picture"
+          />
+        </label>
+      )}
       {value && (
         <div className="row" style={{ justifyContent: round ? "center" : "flex-start", gap: 14, flexWrap: "wrap" }}>
-          {movable && <span className="small muted">Drag the picture to choose what shows.</span>}
+          {movable && <span className="small muted">Drag the picture to choose what shows, and zoom in to fit it.</span>}
           <Quiet onClick={() => input.current?.click()}>Change</Quiet>
           <Quiet danger onClick={() => onChange(undefined)}>
             Remove

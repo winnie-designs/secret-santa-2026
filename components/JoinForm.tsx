@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { focusStyle } from "@/lib/picture";
 import { api } from "@/lib/client";
 import { longDate, money } from "@/lib/format";
 import type { PublicEvent } from "@/lib/types";
@@ -44,18 +45,10 @@ export function JoinForm({
       <div className="landing-inner" style={{ gap: 22 }}>
         <Lights className="lights" />
         {pub.image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={pub.image}
-            alt=""
-            style={{
-              width: 160,
-              aspectRatio: "4 / 3",
-              objectFit: "cover",
-              objectPosition: pub.imageFocus ? `${pub.imageFocus.x}% ${pub.imageFocus.y}%` : undefined,
-              borderRadius: 18,
-            }}
-          />
+          <div style={{ position: "relative", width: 160, aspectRatio: "4 / 3", borderRadius: 18, overflow: "hidden" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={pub.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", ...focusStyle(pub.imageFocus) }} />
+          </div>
         )}
         <div className="stack" style={{ gap: 10, justifyItems: "center" }}>
           <span className="eyebrow">{pub.organizerName} invited you to</span>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { focusStyle } from "@/lib/picture";
 import { useEffect, useRef, useState } from "react";
 import { copy, personalLink } from "@/lib/client";
 import { countdown, dayToDate, firstName, longDate, money, shortDate, timeAgo } from "@/lib/format";
@@ -147,7 +148,7 @@ function EventCard({ view }: { view: EventView }) {
       {view.image && (
         <div className="event-card-img">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={view.image} alt="" style={{ objectPosition: `${f.x}% ${f.y}%` }} />
+          <img src={view.image} alt="" style={focusStyle(f)} />
         </div>
       )}
       <div className="event-card-text">

@@ -143,9 +143,10 @@ export function image(v: unknown): string | undefined {
 
 export function focus(v: unknown): Focus | undefined {
   if (!v || typeof v !== "object") return undefined;
-  const { x, y } = v as Record<string, unknown>;
+  const { x, y, z } = v as Record<string, unknown>;
   const clamp = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : 50);
-  return { x: clamp(x), y: clamp(y) };
+  const zoom = typeof z === "number" && Number.isFinite(z) ? Math.min(3, Math.max(1, Math.round(z * 100) / 100)) : 1;
+  return zoom > 1 ? { x: clamp(x), y: clamp(y), z: zoom } : { x: clamp(x), y: clamp(y) };
 }
 
 export function money(v: unknown): number | undefined {

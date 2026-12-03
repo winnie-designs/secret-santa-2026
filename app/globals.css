@@ -411,6 +411,7 @@ textarea.input {
   overflow: visible;
 }
 .picker-inner {
+  position: relative;
   display: grid;
   place-items: center;
   gap: 6px;
@@ -1440,6 +1441,16 @@ textarea.input {
 .picker.movable img {
   user-select: none;
 }
+.zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 340px);
+}
+.zoom-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--red-muted);
+}
 
 /* The exchange card, above the guest list */
 .event-card {
@@ -1449,6 +1460,7 @@ textarea.input {
   padding: 14px 14px 18px;
 }
 .event-card-img {
+  position: relative;
   aspect-ratio: 4 / 3;
   border-radius: 12px;
   overflow: hidden;
