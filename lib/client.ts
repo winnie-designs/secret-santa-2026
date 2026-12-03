@@ -32,9 +32,9 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(url: string, opts: { body?: unknown; key?: string | null } = {}): Promise<T> {
+export async function api<T>(url: string, opts: { body?: unknown; key?: string | null; method?: string } = {}): Promise<T> {
   const res = await fetch(url, {
-    method: opts.body === undefined ? "GET" : "POST",
+    method: opts.method ?? (opts.body === undefined ? "GET" : "POST"),
     headers: {
       ...(opts.body === undefined ? {} : { "content-type": "application/json" }),
       ...(opts.key ? { "x-santa-key": opts.key } : {}),
@@ -55,6 +55,13 @@ export async function api<T>(url: string, opts: { body?: unknown; key?: string |
 
 export const act = (id: string, key: string, body: { type: string } & Record<string, unknown>) =>
   api<{ view: EventView }>(`/api/events/${id}/action`, { body, key }).then((r) => r.view);
+
+/** Host only: deletes the exchange for everyone, and forgets it on this device. */
+export async function deleteExchange(id: string, key: string) {
+  await api(`/api/events/${id}`, { method: "DELETE", key });
+  clearKey(id);
+  forget(id);
+}
 
 export const origin = () => (typeof window === "undefined" ? "" : window.location.origin);
 /** The link in the invite email: always opens "Make your profile", even on a device already signed in. */

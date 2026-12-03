@@ -127,6 +127,20 @@ export async function withEvent<T>(id: string, fn: (ev: EventRecord | null) => T
   throw new StorageError("Too many people saving at once. Please try again.");
 }
 
+/** Deletes an exchange for good. */
+export async function deleteEvent(id: string): Promise<void> {
+  if (!redis && online) throw new StorageError("The app isn't connected to its database yet, so it can't save.");
+  return guard(async () => {
+    if (redis) {
+      await redis.del(key(id), versionKey(id));
+      return;
+    }
+    await fileChange(async (db) => {
+      delete db.events[id];
+    });
+  });
+}
+
 const key = (id: string) => `event:${id}`;
 const versionKey = (id: string) => `event:${id}:v`;
 

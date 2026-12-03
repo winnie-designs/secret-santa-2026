@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { copy, inviteLink, personalLink } from "@/lib/client";
+import { copy, deleteExchange, getKey, inviteLink, personalLink } from "@/lib/client";
 import { inviteBody, inviteSubject, mailto } from "@/lib/invite";
 import type { EventView, PersonView } from "@/lib/types";
 import { DetailsFields, type DetailsDraft, type RuleDraft, RulesEditor, validateDetails } from "./editors";
@@ -163,6 +164,47 @@ function DetailsTab({ view, act }: { view: EventView; act: Act }) {
           Save details
         </Button>
       </div>
+      <DeleteExchange view={view} />
+    </div>
+  );
+}
+
+function DeleteExchange({ view }: { view: EventView }) {
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const { busy, error, run } = useRun();
+
+  return (
+    <div className="stack delete-exchange" style={{ gap: 10 }}>
+      <span className="eyebrow">Delete this exchange</span>
+      {confirming ? (
+        <Sketch className="notice-line" stroke="var(--red-ink)">
+          Delete “{view.name}” for everyone? Guests, wishlists, the draw and the community board all go, and this can’t be undone.
+          <Quiet onClick={() => setConfirming(false)}>Cancel</Quiet>
+          <Button
+            size="sm"
+            variant="red"
+            icon="trash"
+            disabled={busy}
+            onClick={async () => {
+              const ok = await run(() => deleteExchange(view.id, getKey(view.id) ?? ""), `“${view.name}” was deleted.`);
+              if (ok) router.replace("/");
+            }}
+          >
+            {busy ? "Deleting…" : "Yes, delete it"}
+          </Button>
+        </Sketch>
+      ) : (
+        <>
+          <p className="small ink-2">Removes it for everyone, for good.</p>
+          <div>
+            <Quiet danger icon="trash" onClick={() => setConfirming(true)}>
+              Delete exchange
+            </Quiet>
+          </div>
+        </>
+      )}
+      {error && <span className="field-error">{error}</span>}
     </div>
   );
 }
