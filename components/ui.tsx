@@ -723,7 +723,7 @@ export function Avatar({ name, src, size = 36 }: { name: string; src?: string; s
           {initials || "?"}
         </span>
       )}
-      <Scribble shape="circle" roughness={1.2} inset={0.5} />
+      <Scribble shape="circle" roughness={1.2} inset={0.5} width={PEN * 0.65} />
     </span>
   );
 }
@@ -904,7 +904,7 @@ export function ImagePicker({
         }}
         aria-label={value ? (movable ? "Change picture, or use the arrow keys to move it" : "Change picture") : label}
       >
-        <Scribble shape={round ? "circle" : "rounded"} radius={16} stroke="var(--faint)" roughness={1.6} width={round ? PEN / 2 : PEN} />
+        <Scribble shape={round ? "circle" : "rounded"} radius={16} stroke="var(--faint)" roughness={1.6} />
         <span className="picker-inner">
           {value ? (
             // eslint-disable-next-line @next/next/no-img-element
