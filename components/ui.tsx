@@ -904,7 +904,7 @@ export function ImagePicker({
         }}
         aria-label={value ? (movable ? "Change picture, or use the arrow keys to move it" : "Change picture") : label}
       >
-        <Scribble shape={round ? "circle" : "rounded"} radius={16} stroke="var(--faint)" roughness={1.6} />
+        <Scribble shape={round ? "circle" : "rounded"} radius={16} stroke="var(--faint)" roughness={1.6} width={round ? PEN / 2 : PEN} />
         <span className="picker-inner">
           {value ? (
             // eslint-disable-next-line @next/next/no-img-element

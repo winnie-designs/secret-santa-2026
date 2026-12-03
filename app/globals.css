@@ -1729,5 +1729,5 @@ textarea.input {
 
 /* "Take me to my dashboard →": only the arrow gets circled */
 .arrow-btn .loop-target {
-  margin-left: 20px; /* room for the shine's right-hand dash */
+  margin-left: 34px; /* room for the shine’s right-hand dash */
 }
