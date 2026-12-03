@@ -1,11 +1,11 @@
 import { StorageError, withEvent } from "@/lib/db";
 import { InputError, email, fail, hostInbox, image, notify, text } from "@/lib/server";
 
-type Result = { key: string } | { error: string; status: number };
+type Result = { key: string; returning?: boolean } | { error: string; status: number };
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  let body: { name?: string; email?: string; avatar?: string };
+  let body: { name?: string; email?: string; avatar?: string; signIn?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -13,23 +13,30 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   try {
-    const name = text(body.name, 60, { required: "Add your name." })!;
+    // Signing back in only needs the email; making a profile also needs a name.
+    const signIn = body.signIn === true;
     const mail = email(body.email);
-    const avatar = image(body.avatar);
+    const name = signIn ? "" : text(body.name, 60, { required: "Add your name." })!;
+    const avatar = signIn ? undefined : image(body.avatar);
 
     const result = await withEvent<Result>(id, (ev) => {
       if (!ev) return { error: "We couldn't find that exchange.", status: 404 };
       const p = ev.participants.find((p) => p.email === mail);
+      // The host's own email doesn't open the host dashboard (it shows the whole draw): that takes the host link.
+      if (mail === ev.organizer.email.toLowerCase() || (p && p.id === ev.organizer.participantId))
+        return {
+          error: "That’s the host’s email. Use your host link to get back in. It’s under Your profile on the device you set this up on.",
+          status: 409,
+        };
       if (!p)
         return {
           error: `That email isn't on the guest list. Use the one ${ev.organizer.name} sent the invite to, or ask them to add you.`,
           status: 404,
         };
-      if (p.claimed)
-        return {
-          error: `Someone already joined with that email. If that was you on another device, ask ${ev.organizer.name} to resend your private link.`,
-          status: 409,
-        };
+      // Already joined (on another device, say): just sign them back in. Their profile stays as it was.
+      if (p.claimed) return { key: p.token, returning: true };
+      if (signIn)
+        return { error: "That email hasn’t joined yet. Make your profile instead.", status: 404 };
       p.claimed = true;
       p.joinedAt = Date.now();
       p.name = name;
