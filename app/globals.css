@@ -1627,20 +1627,23 @@ textarea.input {
 .details-card {
   position: relative;
   display: grid;
+  /* The heading and the two columns sit together as one block, centred in the card,
+     so the space on the left and right matches and the middle gap stays modest. */
+  grid-template-columns: fit-content(100%);
+  justify-content: center;
   gap: 18px;
   padding: 24px 28px 40px;
 }
 .details-grid {
   display: grid;
-  /* The right-hand facts take only the room they need and sit against the right padding,
-     so the card's left and right margins look the same. */
-  grid-template-columns: minmax(0, 1fr) max-content;
-  gap: 22px 36px;
+  grid-template-columns: fit-content(360px) max-content;
+  gap: 22px 56px;
 }
-.details-card {
-  container-type: inline-size;
-}
-@container (max-width: 520px) {
+@media (max-width: 600px) {
+  .details-card {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+  }
   .details-grid {
     grid-template-columns: minmax(0, 1fr);
   }
