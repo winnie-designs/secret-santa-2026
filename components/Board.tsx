@@ -37,7 +37,7 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
       <div className="section-head">
         <div className="left">
           <h2>Community board</h2>
-          <p className="ink-2">Roast column?</p>
+          <p className="ink-2">Status update? Roast column?</p>
         </div>
       </div>
 
