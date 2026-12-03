@@ -1,4 +1,4 @@
-import { createEvent } from "@/lib/db";
+import { StorageError, createEvent } from "@/lib/db";
 import { makeDraw } from "@/lib/draw";
 import { InputError, day, email, fail, focus, image, money, newToken, text, uid } from "@/lib/server";
 import { ME, type CreatePayload, type EventRecord, type Participant } from "@/lib/types";
@@ -68,6 +68,7 @@ export async function POST(req: Request) {
     return Response.json({ id: ev.id, key: ev.organizer.token });
   } catch (e) {
     if (e instanceof InputError) return fail(e.message);
+    if (e instanceof StorageError) return fail(e.message, 503);
     throw e;
   }
 }

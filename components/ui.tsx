@@ -150,6 +150,9 @@ export function Scribble({
       d = gen.curve(loopPoints(w, h, opts.seed, pad), { ...opts, roughness: 0.7, bowing: 0.6, disableMultiStroke: true });
     else d = gen.path(roundedRect(inset, inset, w - inset * 2, h - inset * 2, radius), opts);
     const out = gen.toPaths(d);
+    // Drawn-in marks: join the pen's separate pieces into one continuous line,
+    // so the hover animation starts from one point instead of several at once.
+    if (shape === "loop" || draw) for (const p of out) p.d = p.d.replace(/\s+M/g, " L");
     // A solid fill in the exact shape, under the wobbly edge: fully filled, hand-drawn outline.
     if (fill && shape === "rounded") {
       const e = inset + 1;

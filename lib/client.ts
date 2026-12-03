@@ -43,7 +43,13 @@ export async function api<T>(url: string, opts: { body?: unknown; key?: string |
     cache: "no-store",
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data.error || "Something went wrong. Try again.", res.status);
+  if (!res.ok) {
+    const fallback =
+      res.status === 413
+        ? "That’s too much to send at once. Try a smaller picture."
+        : `Something went wrong (error ${res.status}). Try again.`;
+    throw new ApiError(data.error || fallback, res.status);
+  }
   return data as T;
 }
 

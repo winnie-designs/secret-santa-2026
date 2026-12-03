@@ -1,4 +1,4 @@
-import { withEvent } from "@/lib/db";
+import { StorageError, withEvent } from "@/lib/db";
 import { blockedSet, canDraw, makeDraw } from "@/lib/draw";
 import {
   type Auth,
@@ -51,6 +51,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   } catch (e) {
     if (e instanceof Denied) return fail("Your link has expired. Ask the host for a fresh one.", 401);
     if (e instanceof InputError) return fail(e.message);
+    if (e instanceof StorageError) return fail(e.message, 503);
     throw e;
   }
 }

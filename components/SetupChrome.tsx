@@ -16,7 +16,7 @@ export function SetupTop({ step }: { step: number }) {
             ) : null}
             <Scribble
               shape="circle"
-              stroke={i <= step ? "var(--ink)" : "var(--faint)"}
+              stroke={i <= step ? "var(--red-muted)" : "var(--faint)"}
               roughness={1.2}
               inset={0.5}
             />

@@ -1,4 +1,4 @@
-import { withEvent } from "@/lib/db";
+import { StorageError, withEvent } from "@/lib/db";
 import { InputError, email, fail, hostInbox, image, notify, text } from "@/lib/server";
 
 type Result = { key: string } | { error: string; status: number };
@@ -42,6 +42,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return Response.json(result);
   } catch (e) {
     if (e instanceof InputError) return fail(e.message);
+    if (e instanceof StorageError) return fail(e.message, 503);
     throw e;
   }
 }

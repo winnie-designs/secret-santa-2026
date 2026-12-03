@@ -1,6 +1,6 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import { getEvent } from "@/lib/db";
+import { StorageError, getEvent } from "@/lib/db";
 import { InputError, authFor, fail, link, tokenFrom } from "@/lib/server";
 
 /**
@@ -16,7 +16,13 @@ const RASTER = /^image\/(jpeg|png|webp|gif|avif)/i;
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const ev = await getEvent(id);
+  let ev;
+  try {
+    ev = await getEvent(id);
+  } catch (e) {
+    if (e instanceof StorageError) return fail(e.message, 503);
+    throw e;
+  }
   if (!ev) return fail("That exchange doesn't exist.", 404);
   if (!authFor(ev, tokenFrom(req))) return fail("You're not in this exchange.", 403);
 

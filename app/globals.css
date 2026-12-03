@@ -621,7 +621,7 @@ textarea.input {
   position: absolute;
   inset: 3px;
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--red-muted);
 }
 
 .person-row {
@@ -679,6 +679,7 @@ textarea.input {
 }
 .back-btn {
   color: var(--ink);
+  gap: 12px;
 }
 
 /* Invite email preview */

@@ -15,18 +15,63 @@ import type { EventRecord } from "./types";
  * so two people saving at once can't overwrite each other.
  */
 
-const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
+// Pasted values sometimes keep the quotes or spaces from the .env snippet; tidy them up.
+const clean = (v?: string) => v?.trim().replace(/^["']|["']$/g, "").trim() || undefined;
+const url = clean(process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL);
+const token = clean(process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN);
 const redis = url && token ? new Redis({ url, token, automaticDeserialization: false }) : null;
+const online = !!process.env.VERCEL;
 
-if (!redis && process.env.VERCEL) {
-  console.error("No database connected: add Upstash Redis in the Vercel project's Storage tab, then redeploy.");
+/** A saving or loading problem, with a message plain enough to show on the page. */
+export class StorageError extends Error {}
+
+function storageProblem(e: unknown): StorageError {
+  if (e instanceof StorageError) return e;
+  const msg = String((e as Error)?.message ?? e);
+  console.error("[storage]", msg);
+  if (/WRONGPASS|unauthori[sz]ed|401|invalid.*token/i.test(msg)) return new StorageError("The app can't sign in to its database: the token in Vercel's settings isn't right.");
+  if (/NOPERM|read.?only/i.test(msg)) return new StorageError("The database token in Vercel's settings is read-only. Use the main (read-write) token.");
+  if (/fetch failed|ENOTFOUND|ECONNREFUSED|Invalid URL|URL|network/i.test(msg)) return new StorageError("The app can't reach its database: check the database address in Vercel's settings.");
+  if (/EROFS|read-only file system|EACCES/i.test(msg)) return new StorageError("The app isn't connected to its database yet, so it can't save.");
+  return new StorageError("The app couldn't save just now. Try again in a moment.");
+}
+
+if (!redis && online) {
+  console.error("[storage] No database connected: add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in the Vercel project's settings, then redeploy.");
 }
 
 export const usingDatabase = () => !!redis;
 
+/** For /api/health: is saving working? Writes one tiny test entry. */
+export async function checkStorage(): Promise<{ storage: "database" | "file"; ok: boolean; problem?: string }> {
+  if (!redis) {
+    return online
+      ? { storage: "file", ok: false, problem: "No database connected: the database settings aren't in this deployment." }
+      : { storage: "file", ok: true };
+  }
+  try {
+    await redis.set("health:check", String(Date.now()));
+    await redis.get("health:check");
+    return { storage: "database", ok: true };
+  } catch (e) {
+    return { storage: "database", ok: false, problem: storageProblem(e).message };
+  }
+}
+
+/** Runs a storage step and turns any failure into a plain StorageError. */
+async function guard<T>(step: () => Promise<T>): Promise<T> {
+  try {
+    return await step();
+  } catch (e) {
+    throw storageProblem(e);
+  }
+}
+
 /** Reads one exchange, or null if there isn't one with that id. */
 export async function getEvent(id: string): Promise<EventRecord | null> {
+  return guard(() => readEvent(id));
+}
+async function readEvent(id: string): Promise<EventRecord | null> {
   if (redis) {
     const raw = await redis.get<string>(key(id));
     return raw ? (JSON.parse(raw) as EventRecord) : null;
@@ -37,6 +82,10 @@ export async function getEvent(id: string): Promise<EventRecord | null> {
 
 /** Saves a brand-new exchange. */
 export async function createEvent(ev: EventRecord): Promise<void> {
+  return guard(() => saveNewEvent(ev));
+}
+async function saveNewEvent(ev: EventRecord): Promise<void> {
+  if (!redis && online) throw new StorageError("The app isn't connected to its database yet, so it can't save.");
   if (redis) {
     const ok = await redis.set(key(ev.id), JSON.stringify(ev), { nx: true });
     if (!ok) throw new Error("An exchange with that id already exists.");
@@ -55,20 +104,21 @@ export async function createEvent(ev: EventRecord): Promise<void> {
  * else saved at the same moment, so it should only change the exchange it's given.
  */
 export async function withEvent<T>(id: string, fn: (ev: EventRecord | null) => T | Promise<T>): Promise<T> {
+  if (!redis && online) throw new StorageError("The app isn't connected to its database yet, so it can't save.");
   if (!redis) {
     return fileChange(async (db) => fn(db.events[id] ?? null));
   }
   for (let attempt = 0; attempt < 8; attempt++) {
-    const [raw, version] = await redis.mget<[string | null, string | null]>(key(id), versionKey(id));
+    const [raw, version] = await guard(() => redis.mget<[string | null, string | null]>(key(id), versionKey(id)));
     const ev = raw ? (JSON.parse(raw) as EventRecord) : null;
     const result = await fn(ev);
     if (!ev) return result;
-    const saved = await redis.eval<[string, string], number>(SAVE_IF_UNCHANGED, [key(id), versionKey(id)], [version ?? "", JSON.stringify(ev)]);
+    const saved = await guard(() => redis.eval<[string, string], number>(SAVE_IF_UNCHANGED, [key(id), versionKey(id)], [version ?? "", JSON.stringify(ev)]));
     if (Number(saved) === 1) return result;
     // Someone else saved first: wait a moment and redo the change on their version.
     await new Promise((r) => setTimeout(r, 40 + Math.random() * 120));
   }
-  throw new Error("Too many people saving at once. Please try again.");
+  throw new StorageError("Too many people saving at once. Please try again.");
 }
 
 const key = (id: string) => `event:${id}`;
