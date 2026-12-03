@@ -39,59 +39,51 @@ function roundedRect(x: number, y: number, w: number, h: number, r: number) {
 }
 
 /**
- * A rounded box with a smooth, uneven hand-drawn edge: the outline drifts in and out in slow,
- * gentle waves (never sharp zigzags), so each side bows a little differently.
+ * A rounded box drawn like one pen stroke: each side is almost straight with one gentle outward bow,
+ * the corners sit a touch off-square, and the pen runs a little past where it started.
+ * Returns the filled shape and the pen line (which carries the small overlap at the end).
  */
-function wobblyRect(x: number, y: number, w: number, h: number, r: number, seed: number, amp = 1.8) {
+function penRect(x: number, y: number, w: number, h: number, r: number, seed: number) {
   r = Math.max(0, Math.min(r, h / 2, w / 2));
   const rand = seeded(seed);
-  // Points along the box outline, each with its outward direction.
-  const pts: { x: number; y: number; nx: number; ny: number }[] = [];
-  const side = (x0: number, y0: number, x1: number, y1: number, nx: number, ny: number) => {
-    const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 14));
-    for (let i = 0; i < n; i++) pts.push({ x: x0 + ((x1 - x0) * i) / n, y: y0 + ((y1 - y0) * i) / n, nx, ny });
-  };
-  const corner = (cx: number, cy: number, a0: number) => {
-    for (let i = 0; i < 4; i++) {
-      const a = a0 + (i / 4) * (Math.PI / 2);
-      pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, nx: Math.cos(a), ny: Math.sin(a) });
-    }
-  };
-  side(x + r, y, x + w - r, y, 0, -1);
-  corner(x + w - r, y + r, -Math.PI / 2);
-  side(x + w, y + r, x + w, y + h - r, 1, 0);
-  corner(x + w - r, y + h - r, 0);
-  side(x + w - r, y + h, x + r, y + h, 0, 1);
-  corner(x + r, y + h - r, Math.PI / 2);
-  side(x, y + h - r, x, y + r, -1, 0);
-  corner(x + r, y + r, Math.PI);
-  // Distance along the outline, so the waves join up seamlessly where the line starts and ends.
-  const along = [0];
-  for (let i = 1; i < pts.length; i++) along.push(along[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
-  const total = along[along.length - 1] + Math.hypot(pts[0].x - pts[pts.length - 1].x, pts[0].y - pts[pts.length - 1].y);
-  // A few slow waves of different lengths (long bows plus a softer ripple), each in a random place.
-  const waves = [
-    { len: 220, weight: 0.55 },
-    { len: 110, weight: 0.3 },
-    { len: 60, weight: 0.15 },
-  ].map((wv) => ({ k: Math.max(1, Math.round(total / wv.len)), weight: wv.weight, phase: rand() * Math.PI * 2 }));
-  const moved = pts.map((p, i) => {
-    const t = (along[i] / total) * Math.PI * 2;
-    const off = amp * waves.reduce((s, wv) => s + wv.weight * Math.sin(wv.k * t + wv.phase), 0) * 1.6;
-    return [p.x + p.nx * off, p.y + p.ny * off] as [number, number];
-  });
-  // Smooth closed curve through the points (Catmull-Rom as cubic Béziers).
-  const n = moved.length;
-  const at = (i: number) => moved[(i + n) % n];
+  const j = (n: number) => (rand() - 0.5) * 2 * n;
+  // Corners, nudged a little so the box isn't perfectly square.
+  const c = [
+    [x + j(0.8), y + j(0.8)],
+    [x + w + j(0.8), y + j(0.8)],
+    [x + w + j(0.8), y + h + j(0.8)],
+    [x + j(0.8), y + h + j(0.8)],
+  ];
   const f = (v: number) => v.toFixed(2);
-  let d = `M${f(moved[0][0])},${f(moved[0][1])}`;
-  for (let i = 0; i < n; i++) {
-    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ` C${f(c1[0])},${f(c1[1])} ${f(c2[0])},${f(c2[1])} ${f(p2[0])},${f(p2[1])}`;
-  }
-  return d + " Z";
+  const pt = (p: number[]) => `${f(p[0])},${f(p[1])}`;
+  const toward = (a: number[], b: number[], d: number) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [a[0] + ((b[0] - a[0]) * d) / len, a[1] + ((b[1] - a[1]) * d) / len];
+  };
+  // Each side: from just after one corner to just before the next, with one soft outward bow.
+  const sides = [0, 1, 2, 3].map((i) => {
+    const a = c[i];
+    const b = c[(i + 1) % 4];
+    const s = toward(a, b, r);
+    const e = toward(b, a, r);
+    const len = Math.hypot(e[0] - s[0], e[1] - s[1]);
+    const nx = (e[1] - s[1]) / (len || 1);
+    const ny = -(e[0] - s[0]) / (len || 1);
+    const bow = Math.min(1.6, len / 90) * (0.35 + rand() * 0.65);
+    const at = (t: number, k: number) => [s[0] + (e[0] - s[0]) * t + nx * bow * k, s[1] + (e[1] - s[1]) * t + ny * bow * k];
+    return { s, e, c1: at(0.3 + j(0.05), 1.33), c2: at(0.7 + j(0.05), 1.33) };
+  });
+  const sideD = (i: number) => ` C${pt(sides[i].c1)} ${pt(sides[i].c2)} ${pt(sides[i].e)}`;
+  const cornerD = (i: number) => ` Q${pt(c[(i + 1) % 4])} ${pt(sides[(i + 1) % 4].s)}`;
+  let outline = `M${pt(sides[0].s)}`;
+  for (let i = 0; i < 4; i++) outline += sideD(i) + cornerD(i);
+  // The pen: same path, but it carries on a little past the start and lifts off slightly outward.
+  const s0 = sides[0].s;
+  const tail = toward(s0, sides[0].e, 10 + rand() * 8);
+  const lift = [tail[0], tail[1] - (0.8 + rand() * 0.8)];
+  const mid = toward(s0, sides[0].e, 5);
+  const pen = `M${f(s0[0])},${f(s0[1] + 0.5)}` + outline.slice(outline.indexOf(" C")) + ` Q${pt(mid)} ${pt(lift)}`;
+  return { fill: outline + " Z", pen };
 }
 
 type Shape = "rounded" | "line" | "circle" | "underline" | "loop";
@@ -187,10 +179,14 @@ export function Scribble({
   const paths = useMemo(() => {
     if (!size || size.w < 4 || size.h < 2) return [];
     const { w, h } = size;
-    // Filled boxes (the red buttons): one smooth, uneven edge, filled and outlined in the same colour.
+    // Filled boxes (the red buttons): drawn like one pen stroke round the box, then filled in.
     if (fill && shape === "rounded") {
-      const d = wobblyRect(inset, inset, w - inset * 2, h - inset * 2, radius, seedBase + (bump + hoverBump) * 7919);
-      return [{ d, fill: "solid", stroke: "edge", strokeWidth: width * 0.6 }];
+      const e = inset + 1;
+      const r = penRect(e, e, w - e * 2, h - e * 2, radius, seedBase + (bump + hoverBump) * 7919);
+      return [
+        { d: r.fill, fill: "solid", stroke: "none", strokeWidth: 0 },
+        { d: r.pen, fill: "none", stroke: "pen", strokeWidth: width * 0.75 },
+      ];
     }
     const opts = {
       roughness,
@@ -222,7 +218,7 @@ export function Scribble({
         <path
           key={i}
           d={p.d}
-          style={p.fill && p.fill !== "none" ? { fill: fill, stroke: p.stroke === "edge" ? fill : "none" } : { stroke }}
+          style={p.fill && p.fill !== "none" ? { fill: fill, stroke: "none" } : { stroke }}
           className={shape === "loop" || draw ? "loop-path" : undefined}
           pathLength={shape === "loop" || draw ? 1 : undefined}
           strokeWidth={p.strokeWidth}
