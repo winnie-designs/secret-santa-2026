@@ -1632,8 +1632,18 @@ textarea.input {
 }
 .details-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  /* The right-hand facts take only the room they need and sit against the right padding,
+     so the card's left and right margins look the same. */
+  grid-template-columns: minmax(0, 1fr) max-content;
   gap: 22px 36px;
+}
+.details-card {
+  container-type: inline-size;
+}
+@container (max-width: 520px) {
+  .details-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .details-person {
   gap: 12px;
