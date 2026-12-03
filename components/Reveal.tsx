@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { longDate, money } from "@/lib/format";
 import type { EventView } from "@/lib/types";
-import { Avatar, Button, Lights, Loop, Scribble } from "./ui";
+import { Avatar, Button, Lights, Loop, Scribble, Shine } from "./ui";
 import { Icon } from "./Icon";
 
 const COLORS = ["#e2666c", "#f4a097", "#c9434f", "#ffd6cc", "#f2c26b", "#7fb08a", "#ffffff"];
@@ -58,7 +58,7 @@ export function Reveal({ view, onDone }: { view: EventView; onDone: () => Promis
             <p className="ink-2">Shh, keep it secret. Their wishlist is on your dashboard.</p>
             <button
               type="button"
-              className="btn btn-primary arrow-btn"
+              className="btn btn-primary arrow-btn shine-hover"
               disabled={leaving}
               onClick={async () => {
                 setLeaving(true);
@@ -70,7 +70,10 @@ export function Reveal({ view, onDone }: { view: EventView; onDone: () => Promis
               }}
             >
               <span className="btn-label">
-                Take me to my dashboard
+                <span className="shine-text">
+                  Take me to my dashboard
+                  <Shine spread="around" onHover scale={0.07} />
+                </span>
                 <span className="loop-target">
                   <Icon name="arrow" size={18} />
                   <Loop pad={[-2, -2]} light />

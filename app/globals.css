@@ -508,6 +508,8 @@ textarea.input {
 
 .stack {
   display: grid;
+  /* One column that may shrink, so a long link inside can't push the page wider than the screen. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 .row {
@@ -574,6 +576,9 @@ textarea.input {
 }
 .setup-top {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 10px;
+  column-gap: 16px;
   align-items: center;
   justify-content: space-between;
   max-width: 720px;
@@ -587,6 +592,7 @@ textarea.input {
 }
 .setup-step {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   animation: rise 0.25s ease;
 }
@@ -1723,5 +1729,5 @@ textarea.input {
 
 /* "Take me to my dashboard →": only the arrow gets circled */
 .arrow-btn .loop-target {
-  margin-left: 4px;
+  margin-left: 20px; /* room for the shine's right-hand dash */
 }
