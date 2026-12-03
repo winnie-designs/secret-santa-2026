@@ -1173,9 +1173,11 @@ textarea.input {
   border-radius: 50%;
   flex: none;
 }
-.notice .pip.on,
-.bell-count {
+.notice .pip.on {
   background: var(--ink);
+}
+.bell-count {
+  background: var(--red-muted);
 }
 
 /* Host settings */
@@ -1539,7 +1541,7 @@ textarea.input {
 }
 .sparkle {
   font-size: 0.55em;
-  vertical-align: 0.35em;
+  vertical-align: middle;
   margin-left: 0.1em;
 }
 
