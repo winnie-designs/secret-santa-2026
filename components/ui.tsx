@@ -856,7 +856,7 @@ export function ImagePicker({
     <div className="stack" style={{ gap: 8, justifyItems: round ? "center" : "stretch" }}>
       <button
         type="button"
-        className={`picker ${round ? "round" : ""} ${movable ? "movable" : ""} ${dragging ? "dragging" : ""}`}
+        className={`picker ${round ? "round" : ""} ${value ? "has-pic" : ""} ${movable ? "movable" : ""} ${dragging ? "dragging" : ""}`}
         style={{
           height: aspect ? undefined : height,
           aspectRatio: aspect,

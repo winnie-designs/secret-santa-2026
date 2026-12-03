@@ -1773,6 +1773,13 @@ textarea.input {
 .picker.round:focus-visible > .scribble path {
   stroke: var(--red-muted) !important;
 }
+/* The outline sits over the photo, and stays red once a profile photo is in. */
+.picker > .scribble {
+  z-index: 1;
+}
+.picker.round.has-pic > .scribble path {
+  stroke: var(--red-muted) !important;
+}
 
 /* "Take me to my dashboard →": only the arrow gets circled */
 .arrow-btn .loop-target {
