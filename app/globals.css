@@ -1286,8 +1286,6 @@ textarea.input {
 .logo .display {
   font-size: 22px;
   line-height: 1;
-  /* Keep the capital T in "sanTeddy" (the rest of the site is lowercase). */
-  text-transform: none;
 }
 
 

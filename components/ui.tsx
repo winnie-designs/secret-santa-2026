@@ -968,10 +968,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 /** Site logo: the hat drawing next to the name. Links home. */
 export function Logo() {
   return (
-    <Link href="/" className="logo" aria-label="secret sanTeddy, home">
+    <Link href="/" className="logo" aria-label="secret santeddy, home">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/art/pup.png" alt="" />
-      <span className="display">secret sanTeddy</span>
+      <span className="display">secret santeddy</span>
     </Link>
   );
 }

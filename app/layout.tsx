@@ -17,7 +17,7 @@ const heading = localFont({ src: "./fonts/OnlyYou.otf", variable: "--font-headin
 const body = Nunito({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata: Metadata = {
-  title: "secret sanTeddy",
+  title: "secret santeddy",
   description: "a small, cosy secret santa for the family.",
 };
 
