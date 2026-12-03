@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getKey } from "@/lib/client";
 import { shrinkImage } from "@/lib/image";
+import { CategoryArt } from "./CategoryArt";
 import { firstName, hostFromUrl, money, possessive } from "@/lib/format";
 import type { EventView, WishItem } from "@/lib/types";
 import { Icon } from "./Icon";
@@ -140,7 +141,9 @@ export function Wishlist({
                     <img src={w.image} alt="" />
                   </div>
                 ) : (
-                  <span />
+                  <div className="wish-img">
+                    <CategoryArt title={w.title} link={w.link} />
+                  </div>
                 )}
                 <div className="wish-body">
                   <div className="wish-title">{w.title}</div>
