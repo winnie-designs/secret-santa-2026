@@ -49,12 +49,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     } else {
       await page.res.body?.cancel();
     }
-    if (!imageUrl) return fail("No picture found on that page.", 404);
+    if (!imageUrl) return fail("Couldn’t find a picture on that page. You can add one below.", 404);
 
     const pic = await safeFetch(imageUrl, "image/avif,image/webp,image/png,image/jpeg,image/*");
     return pictureResponse(pic.res, pic.url);
-  } catch {
-    return fail("Couldn't reach that page.", 422);
+  } catch (e) {
+    // Some shops turn away anything that isn't a person's browser (bot checks). Say so plainly.
+    if (e instanceof ShopSaidNo) return fail("That shop doesn’t let apps look at its pages, so add the picture yourself below.", 422);
+    return fail("Couldn’t open that page. Check the link, or add the picture yourself below.", 422);
   }
 }
 
@@ -62,7 +64,7 @@ async function pictureResponse(res: Response, from: string) {
   const type = res.headers.get("content-type") ?? "";
   if (!RASTER.test(type)) {
     await res.body?.cancel();
-    return fail("No picture found on that page.", 404);
+    return fail("Couldn’t find a picture on that page. You can add one below.", 404);
   }
   const bytes = await readBytes(res, IMAGE_LIMIT);
   if (!bytes) return fail("That picture is too big.", 413);
@@ -184,6 +186,9 @@ async function assertPublic(url: URL) {
   if (!addrs.length || addrs.some((a) => isPrivate(a.address))) throw new Error("private address");
 }
 
+/** The shop answered, but turned the request away (a bot check or similar). */
+class ShopSaidNo extends Error {}
+
 async function safeFetch(start: string, accept: string) {
   let url = new URL(start);
   for (let hop = 0; hop < 4; hop++) {
@@ -204,6 +209,7 @@ async function safeFetch(start: string, accept: string) {
     }
     if (!res.ok) {
       await res.body?.cancel();
+      if ([401, 403, 429, 503].includes(res.status)) throw new ShopSaidNo();
       throw new Error(`status ${res.status}`);
     }
     return { res, url: url.toString() };

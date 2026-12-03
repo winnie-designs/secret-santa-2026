@@ -183,7 +183,10 @@ async function pictureFromLink(eventId: string, url: string, signal: AbortSignal
     body: JSON.stringify({ url }),
     signal,
   });
-  if (!res.ok) throw new Error("no picture");
+  if (!res.ok) {
+    const why = await res.json().catch(() => null);
+    throw new Error(why?.error ?? "Couldn’t find a picture on that page. You can add one below.");
+  }
   const blob = await res.blob();
   return shrinkImage(new File([blob], "picture", { type: blob.type }), 800);
 }
@@ -215,8 +218,8 @@ function WishForm({ eventId, wish, act, onClose }: { eventId: string; wish: Wish
         setImage(pic);
         setAutoPic(true);
         setPicNote("Found a picture from the link.");
-      } catch {
-        if (!ctrl.signal.aborted) setPicNote("Couldn’t find a picture on that page. You can add one below.");
+      } catch (err) {
+        if (!ctrl.signal.aborted) setPicNote((err as Error).message || "Couldn’t find a picture on that page. You can add one below.");
       }
     }, 700);
     return () => {
