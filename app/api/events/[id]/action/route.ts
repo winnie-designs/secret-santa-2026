@@ -1,4 +1,4 @@
-import { withEvents } from "@/lib/db";
+import { withEvent } from "@/lib/db";
 import { blockedSet, canDraw, makeDraw } from "@/lib/draw";
 import {
   type Auth,
@@ -39,8 +39,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   try {
-    const view = await withEvents((events) => {
-      const ev = events[id];
+    const view = await withEvent(id, (ev) => {
       if (!ev) throw new InputError("We couldn't find that exchange.");
       const auth = authFor(ev, token);
       if (!auth) throw new Denied();

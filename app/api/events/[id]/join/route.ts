@@ -1,4 +1,4 @@
-import { withEvents } from "@/lib/db";
+import { withEvent } from "@/lib/db";
 import { InputError, email, fail, hostInbox, image, notify, text } from "@/lib/server";
 
 type Result = { key: string } | { error: string; status: number };
@@ -17,8 +17,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const mail = email(body.email);
     const avatar = image(body.avatar);
 
-    const result = await withEvents<Result>((events) => {
-      const ev = events[id];
+    const result = await withEvent<Result>(id, (ev) => {
       if (!ev) return { error: "We couldn't find that exchange.", status: 404 };
       const p = ev.participants.find((p) => p.email === mail);
       if (!p)

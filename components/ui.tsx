@@ -139,7 +139,8 @@ export function Scribble({
       seed: seedBase + (bump + hoverBump) * 7919,
       disableMultiStroke: single,
       preserveVertices: false,
-      ...(fill ? { fill: "#000", fillStyle: "solid" as const } : {}),
+      // Filled shapes: a thicker edge, so it fully covers the seam with the solid fill underneath.
+      ...(fill ? { strokeWidth: width * 1.5, roughness: Math.min(roughness, 0.8) } : {}),
     };
     let d;
     if (shape === "line") d = gen.line(inset, h - inset, w - inset, h - inset - 0.5, opts);
@@ -148,7 +149,13 @@ export function Scribble({
     else if (shape === "loop")
       d = gen.curve(loopPoints(w, h, opts.seed, pad), { ...opts, roughness: 0.7, bowing: 0.6, disableMultiStroke: true });
     else d = gen.path(roundedRect(inset, inset, w - inset * 2, h - inset * 2, radius), opts);
-    return gen.toPaths(d);
+    const out = gen.toPaths(d);
+    // A solid fill in the exact shape, under the wobbly edge: fully filled, hand-drawn outline.
+    if (fill && shape === "rounded") {
+      const e = inset + 1;
+      out.unshift({ d: roundedRect(e, e, w - e * 2, h - e * 2, radius), fill: "solid", stroke: "none", strokeWidth: 0 });
+    }
+    return out;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [size, shape, radius, width, roughness, bowing, inset, seedBase, bump, hoverBump, single, pad[0], pad[1], !!fill]);
 

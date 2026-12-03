@@ -1,4 +1,4 @@
-import { withEvents } from "@/lib/db";
+import { createEvent } from "@/lib/db";
 import { makeDraw } from "@/lib/draw";
 import { InputError, day, email, fail, focus, image, money, newToken, text, uid } from "@/lib/server";
 import { ME, type CreatePayload, type EventRecord, type Participant } from "@/lib/types";
@@ -64,9 +64,7 @@ export async function POST(req: Request) {
       notices: [],
     };
 
-    await withEvents((events) => {
-      events[ev.id] = ev;
-    });
+    await createEvent(ev);
     return Response.json({ id: ev.id, key: ev.organizer.token });
   } catch (e) {
     if (e instanceof InputError) return fail(e.message);
