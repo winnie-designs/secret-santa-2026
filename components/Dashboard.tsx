@@ -434,7 +434,7 @@ function DetailsCard({ view, onSeeList, onAddWish }: { view: EventView; onSeeLis
             <span className="fact-value">{money(view.budget)} per gift</span>
           </div>
           {inDraw && (
-            <div>
+            <div className="details-cta">
               <Button variant="red" size="lg" onClick={onAddWish}>
                 Add to my wishlist
               </Button>
