@@ -1,0 +1,66 @@
+"use client";
+
+import type { EventView } from "./types";
+
+const keyName = (id: string) => `santa:key:${id}`;
+const LIST = "santa:events";
+
+export type Remembered = { id: string; name: string; role: "organizer" | "participant" };
+
+export const getKey = (id: string) => (typeof window === "undefined" ? null : localStorage.getItem(keyName(id)));
+export const setKey = (id: string, key: string) => localStorage.setItem(keyName(id), key);
+export const clearKey = (id: string) => localStorage.removeItem(keyName(id));
+
+export function remember(entry: Remembered) {
+  const list = rememberedEvents().filter((e) => e.id !== entry.id);
+  localStorage.setItem(LIST, JSON.stringify([entry, ...list].slice(0, 20)));
+}
+export function forget(id: string) {
+  localStorage.setItem(LIST, JSON.stringify(rememberedEvents().filter((e) => e.id !== id)));
+}
+export function rememberedEvents(): Remembered[] {
+  try {
+    return JSON.parse(localStorage.getItem(LIST) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+export class ApiError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
+  }
+}
+
+export async function api<T>(url: string, opts: { body?: unknown; key?: string | null } = {}): Promise<T> {
+  const res = await fetch(url, {
+    method: opts.body === undefined ? "GET" : "POST",
+    headers: {
+      ...(opts.body === undefined ? {} : { "content-type": "application/json" }),
+      ...(opts.key ? { "x-santa-key": opts.key } : {}),
+    },
+    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+    cache: "no-store",
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(data.error || "Something went wrong. Try again.", res.status);
+  return data as T;
+}
+
+export const act = (id: string, key: string, body: { type: string } & Record<string, unknown>) =>
+  api<{ view: EventView }>(`/api/events/${id}/action`, { body, key }).then((r) => r.view);
+
+export const origin = () => (typeof window === "undefined" ? "" : window.location.origin);
+export const inviteLink = (id: string) => `${origin()}/e/${id}`;
+export const personalLink = (id: string, key: string) => `${origin()}/e/${id}?k=${key}`;
+export const isLocalhost = () =>
+  typeof window !== "undefined" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+
+export async function copy(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
