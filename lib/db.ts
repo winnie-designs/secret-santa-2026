@@ -16,7 +16,13 @@ import type { EventRecord } from "./types";
  */
 
 // Pasted values sometimes keep the quotes or spaces from the .env snippet; tidy them up.
-const clean = (v?: string) => v?.trim().replace(/^["']|["']$/g, "").trim() || undefined;
+// Also drops a "NAME=" prefix if the whole line was pasted as the value.
+const clean = (v?: string) =>
+  v
+    ?.trim()
+    .replace(/^(export\s+)?[A-Z][A-Z0-9_]*\s*=\s*/, "")
+    .replace(/^["']|["']$/g, "")
+    .trim() || undefined;
 const url = clean(process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL);
 const token = clean(process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN);
 const redis = url && token ? new Redis({ url, token, automaticDeserialization: false }) : null;
