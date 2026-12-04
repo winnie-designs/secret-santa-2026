@@ -5,7 +5,7 @@ import { timeAgo } from "@/lib/format";
 import { shrinkImage } from "@/lib/image";
 import { Icon } from "./Icon";
 import type { EventView, Post } from "@/lib/types";
-import { Avatar, Button, IconButton, Quiet, Scribble, Sketch, TextArea, useToast } from "./ui";
+import { Avatar, Button, IconButton, Quiet, Scribble, Sketch, useToast } from "./ui";
 
 type Act = (body: { type: string } & Record<string, unknown>) => Promise<EventView>;
 
@@ -89,25 +89,28 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
       </div>
 
       <div className="composer">
-        <TextArea
-          aria-label="Write a post"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder="Write something for the group…"
-          rows={3}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) post();
-          }}
-        />
-        {photo && <PhotoPreview src={photo} onRemove={() => setPhoto(null)} />}
-        <div className="row" style={{ justifyContent: "space-between" }}>
-          <Quiet icon="image" onClick={pick}>
-            {photo ? "Change photo" : "Add a photo"}
-          </Quiet>
-          {fileInput}
-          <Button size="sm" icon="chat" onClick={post} disabled={busy || !ready}>
-            {busy ? "Posting…" : "Post"}
-          </Button>
+        {/* One outlined box: what you write, the photo you picked, and the photo + Post buttons. */}
+        <div className="field-control composer-box">
+          <textarea
+            className="input"
+            aria-label="Write a post"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder="Write something for the group…"
+            rows={3}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) post();
+            }}
+          />
+          {photo && <PhotoPreview src={photo} onRemove={() => setPhoto(null)} />}
+          <div className="composer-actions">
+            <IconButton icon="image" label={photo ? "Change photo" : "Add a photo"} onClick={pick} />
+            {fileInput}
+            <Button size="sm" icon="chat" onClick={post} disabled={busy || !ready}>
+              {busy ? "Posting…" : "Post"}
+            </Button>
+          </div>
+          <Scribble radius={14} stroke="var(--ink)" roughness={1} />
         </div>
       </div>
 

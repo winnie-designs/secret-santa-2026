@@ -1099,6 +1099,26 @@ textarea.input {
   gap: 10px;
   padding: 4px;
 }
+/* The post box: writing, the picked photo, then the photo + Post buttons, all inside one outline. */
+.composer-box {
+  display: grid;
+  align-items: stretch;
+}
+.composer-box textarea.input {
+  resize: none;
+  min-height: 72px;
+  padding-bottom: 4px;
+}
+.composer-box .composer-photo {
+  margin: 4px 14px 6px;
+}
+.composer-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 10px;
+}
 .posts {
   display: grid;
   gap: 18px;
