@@ -840,6 +840,41 @@ textarea.input {
   }
 }
 
+/* The countdown tab (small screens): the friends centred over the countdown, the pair centred
+   in the space between the top bar and the dock. Wider screens already show the friends. */
+.friends-group.countdown-friends {
+  display: none;
+}
+@media (max-width: 900px) {
+  .friends-group.countdown-friends {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 170px;
+    margin: 0 auto 18px;
+    mix-blend-mode: multiply;
+  }
+  /* Fills the screen between the top bar and the dock exactly, so nothing scrolls. */
+  .dash.tab-countdown {
+    padding-bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+  .dash.tab-countdown .dash-grid {
+    display: none;
+  }
+  .dash.tab-countdown .hero {
+    min-height: calc(100svh - 218px - env(safe-area-inset-bottom));
+    align-content: center;
+    padding: 0;
+  }
+  .dash.tab-countdown .hero-main {
+    align-self: center;
+  }
+  /* The numbers sit fully below the sleigh, the tree and the lines under its date. */
+  .sleigh-countdown .countdown {
+    margin-top: 36px;
+  }
+}
+
 .dash-grid {
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr);

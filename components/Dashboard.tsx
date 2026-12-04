@@ -78,7 +78,7 @@ export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myK
   return (
     <>
       <LightsStrip />
-      <main className="dash">
+      <main className={`dash tab-${tab}`}>
         <header className="topbar">
           <div className="row" style={{ gap: 14, minWidth: 0 }}>
             <Logo />
@@ -107,6 +107,8 @@ export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myK
               </h1>
             </div>
             <div className={pane("countdown")}>
+              {/* Small screens only: the friends again, centred over the countdown on its own tab. */}
+              <Friends className="countdown-friends" />
               <SleighCountdown start={view.createdAt} date={view.date} />
             </div>
           </div>
