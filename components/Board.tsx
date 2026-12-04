@@ -5,7 +5,7 @@ import { timeAgo } from "@/lib/format";
 import { shrinkImage } from "@/lib/image";
 import { Icon } from "./Icon";
 import type { EventView, Post } from "@/lib/types";
-import { ActionMenu, Avatar, Button, IconButton, Quiet, Scribble, Sketch, useToast } from "./ui";
+import { ActionMenu, Avatar, Button, IconButton, Modal, Quiet, Scribble, Sketch, useToast } from "./ui";
 
 type Act = (body: { type: string } & Record<string, unknown>) => Promise<EventView>;
 
@@ -145,6 +145,7 @@ function PostCard({
   const author = person(post.authorId);
   const mine = post.authorId === me;
   const [editing, setEditing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   async function run(body: { type: string } & Record<string, unknown>) {
     setBusy(true);
@@ -179,12 +180,33 @@ function PostCard({
                 label: "Delete",
                 icon: "trash",
                 danger: true,
-                onSelect: () => confirm("delete this post?") && void run({ type: "post.delete", postId: post.id }),
+                onSelect: () => setConfirmDelete(true),
               },
             ]}
           />
         )}
       </div>
+      <Modal
+        open={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        title="are you sure you want to delete this post?"
+        sub="teddy supports your first amendment rights"
+      >
+        <div className="sheet-actions" style={{ marginTop: 0 }}>
+          <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
+            Cancel
+          </Button>
+          <Button
+            variant="red"
+            disabled={busy}
+            onClick={async () => {
+              if (await run({ type: "post.delete", postId: post.id })) setConfirmDelete(false);
+            }}
+          >
+            {busy ? "Deleting…" : "Delete"}
+          </Button>
+        </div>
+      </Modal>
       {editing ? (
         <EditPost post={post} busy={busy} onCancel={() => setEditing(false)} onSave={async (body) => (await run(body)) && setEditing(false)} />
       ) : (
