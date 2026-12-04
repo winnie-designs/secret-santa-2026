@@ -769,7 +769,7 @@ export function ActionMenu({
 
   return (
     <div className="dropdown" ref={wrap} onKeyDown={onKey}>
-      <IconButton icon="dots" label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} />
+      <IconButton icon="dots" label={label} redHover aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} />
       {open && (
         <div className="dropdown-menu action-menu" role="menu" aria-label={label} ref={list}>
           <Scribble radius={16} />
