@@ -140,10 +140,10 @@ const paths: Record<string, React.ReactNode> = {
   // A gift whose ribbon is a "+" floating inside the box: the dock's "add a wish".
   giftAdd: (
     <>
-      <rect x="3.6" y="8.4" width="16.8" height="3.6" rx="1.2" />
-      <path d="M5.2 12.2v6.6c0 .7.5 1.2 1.2 1.2h11.2c.7 0 1.2-.5 1.2-1.2v-6.6" />
-      <path d="M12 8.2c-1-2.4-3.6-3.9-4.7-2.6-.9 1.2.6 2.6 4.7 2.6Zm0 0c1-2.4 3.6-3.9 4.7-2.6.9 1.2-.6 2.6-4.7 2.6Z" />
-      <path d="M12 13.7v4.6M9.7 16h4.6" />
+      <rect x="3.6" y="6.6" width="16.8" height="3.6" rx="1.2" />
+      <path d="M5.2 10.4v9.4c0 .7.5 1.2 1.2 1.2h11.2c.7 0 1.2-.5 1.2-1.2v-9.4" />
+      <path d="M12 6.4c-1-2.4-3.6-3.9-4.7-2.6-.9 1.2.6 2.6 4.7 2.6Zm0 0c1-2.4 3.6-3.9 4.7-2.6.9 1.2-.6 2.6-4.7 2.6Z" />
+      <path d="M12 13.4v4.6M9.7 15.7h4.6" />
     </>
   ),
   partyHat: (
