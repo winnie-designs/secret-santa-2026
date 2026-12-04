@@ -55,6 +55,8 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
   const toast = useToast();
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  // Small screens: the post box opens in a popup from the red button instead of sitting above the feed.
+  const [composeOpen, setComposeOpen] = useState(false);
   const { photo, setPhoto, pick, fileInput } = useAttachPhoto();
   const ready = !!draft.trim() || !!photo;
   const me = view.me.participantId ?? "organizer";
@@ -71,6 +73,7 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
       await act({ type: "post.add", text: draft, image: photo });
       setDraft("");
       setPhoto(null);
+      setComposeOpen(false);
     } catch (e) {
       toast((e as Error).message);
     }
@@ -79,38 +82,44 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
 
   const posts = view.posts.slice().sort((a, b) => b.createdAt - a.createdAt);
 
+  // One outlined box: what you write, the photo you picked, and the photo + Post buttons.
+  const composer = (
+    <div className="composer">
+      <div className="field-control composer-box">
+        <textarea
+          className="input"
+          aria-label="Write a post"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Say something naughty or nice to the group…"
+          rows={3}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) post();
+          }}
+        />
+        {photo && <PhotoPreview src={photo} onRemove={() => setPhoto(null)} />}
+        <div className="composer-actions">
+          <IconButton icon="image" redHover label={photo ? "Change photo" : "Add a photo"} size={18} onClick={pick} />
+          <Quiet className="red-hover" onClick={post} disabled={busy || !ready}>
+            {busy ? "Posting…" : "Post"}
+          </Quiet>
+        </div>
+        <Scribble radius={14} stroke="var(--ink)" roughness={1} />
+      </div>
+    </div>
+  );
+
   return (
     <section id="board">
-      <div className="section-head">
-        <div className="left">
-          <h2>Post an update</h2>
-        </div>
-      </div>
-
-      <div className="composer">
-        {/* One outlined box: what you write, the photo you picked, and the photo + Post buttons. */}
-        <div className="field-control composer-box">
-          <textarea
-            className="input"
-            aria-label="Write a post"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Say something naughty or nice to the group…"
-            rows={3}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) post();
-            }}
-          />
-          {photo && <PhotoPreview src={photo} onRemove={() => setPhoto(null)} />}
-          <div className="composer-actions">
-            <IconButton icon="image" redHover label={photo ? "Change photo" : "Add a photo"} size={18} onClick={pick} />
-            {fileInput}
-            <Quiet className="red-hover" onClick={post} disabled={busy || !ready}>
-              {busy ? "Posting…" : "Post"}
-            </Quiet>
+      {fileInput}
+      {/* Wider screens: the post box sits above the feed. */}
+      <div className="compose-inline">
+        <div className="section-head">
+          <div className="left">
+            <h2>Post an update</h2>
           </div>
-          <Scribble radius={14} stroke="var(--ink)" roughness={1} />
         </div>
+        {composer}
       </div>
 
       <div className="section-head board-head">
@@ -125,6 +134,19 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
           <PostCard key={p.id} post={p} me={me} isHost={!!view.host} person={person} act={act} />
         ))}
       </div>
+
+      {/* Small screens: a red button in the corner opens the post box. */}
+      <div className="compose-fab">
+        <Button variant="red" onClick={() => setComposeOpen(true)}>
+          <Icon name="plus" size={18} />
+          Post an update
+        </Button>
+      </div>
+      {composeOpen && (
+        <Modal open onClose={() => setComposeOpen(false)} title="Post an update">
+          {composer}
+        </Modal>
+      )}
     </section>
   );
 }

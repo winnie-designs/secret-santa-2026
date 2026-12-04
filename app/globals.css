@@ -864,7 +864,8 @@ textarea.input {
   .dash.tab-countdown .hero {
     min-height: calc(100svh - 218px - env(safe-area-inset-bottom));
     align-content: center;
-    padding: 0;
+    /* Sits a little above the middle. */
+    padding: 0 0 90px;
   }
   .dash.tab-countdown .hero-main {
     align-self: center;
@@ -2173,7 +2174,8 @@ textarea.input {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 50;
+    /* Under pop-ups (50), so their dimmed background covers it. */
+    z-index: 45;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 8px max(6px, calc((100vw - 520px) / 2)) calc(8px + env(safe-area-inset-bottom));
@@ -2204,5 +2206,39 @@ textarea.input {
     display: grid;
     gap: 18px;
     padding: 22px 22px 26px;
+  }
+}
+
+/* Post tab (small screens): the feed first, under "Community board"; the post box opens in a
+   popup from a red button in the bottom right corner, above the dock. */
+.compose-fab {
+  display: none;
+}
+@media (max-width: 900px) {
+  .compose-inline {
+    display: none;
+  }
+  .board-head {
+    margin-top: 0;
+  }
+  .compose-fab {
+    position: fixed;
+    right: 16px;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    z-index: 44;
+    display: block;
+  }
+  .compose-fab .btn-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  /* Room under the last post so the button never covers it. */
+  .dash.tab-post {
+    padding-bottom: calc(170px + env(safe-area-inset-bottom));
+  }
+  /* Pop-up messages sit above the button. */
+  .toasts {
+    bottom: calc(150px + env(safe-area-inset-bottom));
   }
 }
