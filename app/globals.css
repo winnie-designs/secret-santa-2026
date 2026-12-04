@@ -1849,3 +1849,14 @@ textarea.input {
     animation: none;
   }
 }
+
+/* Square red button holding just an icon (e.g. the + that adds a wish). */
+.btn-square {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  flex: none;
+}
+.btn-square svg:not(.scribble) {
+  stroke-width: 2.2;
+}

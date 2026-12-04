@@ -83,8 +83,8 @@ export function Wishlist({
             <p className="ink-2">{sub}</p>
           </div>
           {isMine && (
-            <Button size="sm" icon="plus" onClick={() => setEditing("new")}>
-              Add a wish
+            <Button variant="red" className="btn-square" aria-label="Add a wish" title="Add a wish" onClick={() => setEditing("new")}>
+              <Icon name="plus" size={24} />
             </Button>
           )}
         </div>
