@@ -860,9 +860,10 @@ textarea.input {
   display: none;
 }
 @media (max-width: 900px) {
-  /* Tab headers: "Community board" and "Countdown to …" the same size. */
+  /* Tab headers: "Guests", "Community board" and "Countdown to …" the same size. */
   .board-head h2,
-  .countdown-title {
+  .countdown-title,
+  .guests-title {
     font-size: 40px;
   }
   .countdown-title {
@@ -895,7 +896,7 @@ textarea.input {
   .dash.tab-countdown .dash-grid {
     display: none;
   }
-  /* The header at the top (where "Community board" sits on the post tab); the friends and the
+  /* The header at the top (where "Guests" sits on the guests tab); the friends and the
      countdown in the space below it, a little above the middle. */
   .dash.tab-countdown .hero {
     display: flex;
@@ -1025,6 +1026,49 @@ textarea.input {
 /* The note only shows on small screens; wider screens already say "Invited". */
 .guest-pending-note {
   display: none;
+}
+/* Guests tab (small screens): a "Guests" header, then the guest list card, which folds down to its
+   header from a tap on it; the community board follows. Wider screens keep the plain header. */
+.guests-title,
+.guests-fold {
+  display: none;
+}
+@media (max-width: 900px) {
+  .guests-title {
+    display: block;
+    margin-bottom: 18px;
+  }
+  .guests .guests-head {
+    display: none;
+  }
+  .guests .guests-fold {
+    display: flex;
+    width: 100%;
+    padding: 2px 8px 10px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    color: inherit;
+    text-align: left;
+  }
+  .guests-fold-caret {
+    color: var(--muted);
+    transition: transform 0.2s ease;
+  }
+  .guests.is-folded .guests-fold-caret {
+    transform: rotate(-90deg);
+  }
+  .guests.is-folded .guests-fold {
+    padding-bottom: 0;
+  }
+  .guests.is-folded .guest-stack,
+  .guests.is-folded .guest-actions {
+    display: none !important;
+  }
+  /* The community board under the guest list gets a little more room as its own section. */
+  .dash.tab-guests .board-head {
+    margin-top: 14px;
+  }
 }
 /* "Add a guest" under the guest list. */
 .guest-actions {
@@ -2367,8 +2411,8 @@ textarea.input {
   }
 }
 
-/* Post tab (small screens): the feed first, under "Community board"; the post box opens in a
-   popup from a red button in the bottom right corner, above the dock. */
+/* Community board on small screens (in the guests tab): the feed first, under "Community board";
+   the post box opens in a popup from a red button in the bottom right corner, above the dock. */
 .compose-fab {
   display: none;
 }
@@ -2392,7 +2436,7 @@ textarea.input {
     gap: 6px;
   }
   /* Room under the last post so the button never covers it. */
-  .dash.tab-post {
+  .dash.tab-guests {
     padding-bottom: calc(198px + env(safe-area-inset-bottom));
   }
   /* Pop-up messages sit above the button. */

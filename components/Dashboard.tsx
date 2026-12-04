@@ -11,16 +11,17 @@ import { HostSettings, type HostTab } from "./HostSettings";
 import { Icon } from "./Icon";
 import { QrCode } from "./QrCode";
 import { Avatar, BackButton, Button, Field, Friends, IconButton, ImagePicker, Logo, Modal, Quiet, Scribble, Shine, Sketch, useToast } from "./ui";
-import { Wishlist } from "./Wishlist";
+import { WishForm, Wishlist } from "./Wishlist";
 
 type Act = (body: { type: string } & Record<string, unknown>) => Promise<EventView>;
 
 /** On small screens the page is split into these, picked from the dock at the bottom. */
-type DockTab = "home" | "countdown" | "post" | "guests" | "profile";
-const DOCK: { tab: DockTab; label: string; icon: string }[] = [
+type DockTab = "home" | "countdown" | "guests" | "profile";
+/** The middle item isn't a page: it opens the add-a-wish form over whichever page you're on. */
+const DOCK: ({ tab: DockTab; label: string; icon: string } | { tab: "wish"; label: string; icon: string })[] = [
   { tab: "home", label: "Home", icon: "home" },
   { tab: "countdown", label: "Countdown", icon: "clock" },
-  { tab: "post", label: "Post", icon: "plus" },
+  { tab: "wish", label: "Add a wish", icon: "giftAdd" },
   { tab: "guests", label: "Guests", icon: "partyHat" },
   { tab: "profile", label: "Profile", icon: "user" },
 ];
@@ -34,6 +35,8 @@ export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myK
   const [profileOpen, setProfileOpen] = useState(false);
   const [addRequest, setAddRequest] = useState(0);
   const [tab, setTab] = useState<DockTab>("home");
+  // The add-a-wish form opened from the dock. Closing it leaves you on the page you were on.
+  const [quickWish, setQuickWish] = useState(false);
   // Wider screens show everything at once; "pane-off" only hides a section on small screens.
   const pane = (t: DockTab) => (tab === t ? "pane" : "pane pane-off");
 
@@ -127,6 +130,8 @@ export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myK
               <EventCard view={view} />
             </div>
             <div className={pane("guests")}>
+              {/* Small screens only: the guests tab's header (the community board follows the guest list). */}
+              <h2 className="guests-title">Guests</h2>
               <GuestList view={view} onPick={pick} onAdd={view.host ? () => setHostTab("guests") : undefined} />
               {view.host && (
                 <div className="host-btn">
@@ -152,7 +157,7 @@ export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myK
               />
               <Wishlist view={view} act={act} ownerId={ownerId} onSelect={pick} addRequest={addRequest} />
             </div>
-            <div className={pane("post")}>
+            <div className={pane("guests")}>
               <Board view={view} act={act} />
             </div>
             {/* Small screens only: the profile as its own page (wider screens open it from the top bar). */}
@@ -169,19 +174,33 @@ export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myK
       </main>
 
       <nav className="dock" aria-label="Sections">
-        {DOCK.map((d) => (
-          <button
-            key={d.tab}
-            type="button"
-            className="dock-item"
-            aria-current={tab === d.tab ? "page" : undefined}
-            onClick={() => go(d.tab)}
-          >
-            <Icon name={d.icon} size={24} />
-            <span className="dock-label">{d.label}</span>
-          </button>
-        ))}
+        {DOCK.map((d) =>
+          d.tab === "wish" ? (
+            // Only people in the draw have a wishlist.
+            meId && (
+              <button key={d.tab} type="button" className="dock-item" aria-haspopup="dialog" onClick={() => setQuickWish(true)}>
+                <Icon name={d.icon} size={24} />
+                <span className="dock-label">{d.label}</span>
+              </button>
+            )
+          ) : (
+            <button
+              key={d.tab}
+              type="button"
+              className="dock-item"
+              aria-current={tab === d.tab ? "page" : undefined}
+              onClick={() => go(d.tab as DockTab)}
+            >
+              <Icon name={d.icon} size={24} />
+              <span className="dock-label">{d.label}</span>
+            </button>
+          ),
+        )}
       </nav>
+      {/* Saving takes you to your wishlist to see it; closing leaves you where you were. */}
+      {quickWish && meId && (
+        <WishForm eventId={view.id} wish={null} act={act} onSaved={() => pick(meId)} onClose={() => setQuickWish(false)} />
+      )}
 
       {hostTab && view.host && (
         <HostSettings view={view} act={act} tab={hostTab} setTab={setHostTab} onClose={() => setHostTab(null)} />
@@ -245,14 +264,25 @@ function GuestList({
   onAdd?: () => void;
 }) {
   const joined = view.participants.filter((p) => p.joined).length;
+  // Small screens only: the card folds down to its header, so the community board below is a short scroll away.
+  const [folded, setFolded] = useState(false);
   return (
-    <Sketch as="aside" className="guests" aria-label="Guest list">
-      <div className="spread" style={{ padding: "0 8px 10px" }}>
+    <Sketch as="aside" className={`guests ${folded ? "is-folded" : ""}`} aria-label="Guest list">
+      <div className="spread guests-head" style={{ padding: "0 8px 10px" }}>
         <span className="eyebrow">Guest list</span>
         <span className="small muted">
           {joined}/{view.participants.length} joined
         </span>
       </div>
+      <button type="button" className="spread guests-fold" aria-expanded={!folded} onClick={() => setFolded((f) => !f)}>
+        <span className="eyebrow">Guest list</span>
+        <span className="row" style={{ gap: 6 }}>
+          <span className="small muted">
+            {joined}/{view.participants.length} joined
+          </span>
+          <Icon name="caret" size={18} className="guests-fold-caret" />
+        </span>
+      </button>
       <div className="stack guest-stack" style={{ gap: 2 }}>
         {view.participants.map((p) => {
           const count = view.wishes.filter((w) => w.ownerId === p.id).length;

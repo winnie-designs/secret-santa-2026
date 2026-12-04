@@ -281,7 +281,20 @@ function WishDetail({
   );
 }
 
-function WishForm({ eventId, wish, act, onClose }: { eventId: string; wish: WishItem | null; act: Act; onClose: () => void }) {
+export function WishForm({
+  eventId,
+  wish,
+  act,
+  onClose,
+  onSaved,
+}: {
+  eventId: string;
+  wish: WishItem | null;
+  act: Act;
+  onClose: () => void;
+  /** Called after a successful save, before onClose. */
+  onSaved?: () => void;
+}) {
   const toast = useToast();
   const [title, setTitle] = useState(wish?.title ?? "");
   const [image, setImage] = useState<string | undefined>(wish?.image);
@@ -341,6 +354,7 @@ function WishForm({ eventId, wish, act, onClose }: { eventId: string; wish: Wish
         notes,
       });
       toast(wish ? "Wish updated." : "Added to your wishlist.");
+      onSaved?.();
       onClose();
     } catch (err) {
       setError((err as Error).message);
