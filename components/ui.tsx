@@ -517,14 +517,28 @@ export function Quiet({
   icon,
   children,
   danger,
+  circleIcon,
   className = "",
   ...rest
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { icon?: string; danger?: boolean }) {
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  icon?: string;
+  danger?: boolean;
+  /** On hover, circle the icon instead of underlining the words. */
+  circleIcon?: boolean;
+}) {
   return (
-    <button type="button" className={`quiet ${danger ? "danger" : ""} ${className}`} {...rest}>
-      {icon && <Icon name={icon} size={16} />}
+    <button type="button" className={`quiet ${danger ? "danger" : ""} ${circleIcon ? "quiet-circled" : ""} ${className}`} {...rest}>
+      {icon &&
+        (circleIcon ? (
+          <span className="loop-target">
+            <Icon name={icon} size={16} />
+            <Loop pad={[-3, -3]} light />
+          </span>
+        ) : (
+          <Icon name={icon} size={16} />
+        ))}
       <span>{children}</span>
-      <Loop pad={[7, 4]} />
+      {!circleIcon && <Loop pad={[7, 4]} />}
     </button>
   );
 }

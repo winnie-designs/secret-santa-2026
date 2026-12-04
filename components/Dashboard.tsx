@@ -222,7 +222,7 @@ function GuestList({
             </Quiet>
           )}
           {onAdd && (
-            <Quiet icon="plus" onClick={onAdd}>
+            <Quiet icon="plus" circleIcon onClick={onAdd}>
               Add a guest
             </Quiet>
           )}

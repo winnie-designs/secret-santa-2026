@@ -215,6 +215,10 @@ button:disabled > .scribble > .loop-path {
 .quiet:hover {
   color: var(--ink);
 }
+/* Room between a circled icon and its words. */
+.quiet.quiet-circled {
+  gap: 11px;
+}
 .quiet.danger:hover {
   color: var(--red-ink);
 }
