@@ -813,26 +813,29 @@ textarea.input {
   }
 }
 @media (max-width: 540px) {
-  /* Phones: the greeting on one line (it shrinks to fit, see useFitOneLine), then the friends, then the countdown. */
+  /* Phones: the greeting (shrinks to fit, see useFitOneLine) with the friends, small, to its right;
+     the countdown underneath across the full width. */
   .hero {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px 10px;
   }
   .hero-main {
     display: contents;
   }
   .hero h1 {
-    align-self: stretch;
+    grid-row: 1;
+    grid-column: 1;
     white-space: nowrap;
   }
-  /* No friends at the top on phones. */
   .hero .friends {
-    display: none;
+    grid-row: 1;
+    grid-column: 2;
+    width: 96px;
   }
   .hero .sleigh-countdown {
-    order: 2;
-    align-self: stretch;
+    grid-column: 1 / -1;
     margin-top: 4px;
   }
 }
