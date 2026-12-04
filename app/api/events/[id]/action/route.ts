@@ -134,6 +134,7 @@ function run(ev: EventRecord, auth: Auth, b: Body) {
         ownerId: owner.id,
         title: text(b.title, 140, { required: "Say what the item is." })!,
         image: image(b.image),
+        imageFocus: b.image ? focus(b.imageFocus) : undefined,
         link: link(b.link),
         price: money(b.price),
         notes: text(b.notes, 600),
@@ -149,6 +150,7 @@ function run(ev: EventRecord, auth: Auth, b: Body) {
       if (!w || w.ownerId !== auth.pid) throw new InputError("You can only edit your own wishes.");
       w.title = text(b.title, 140, { required: "Say what the item is." })!;
       w.image = b.image === null ? undefined : image(b.image);
+      w.imageFocus = w.image ? focus(b.imageFocus) : undefined;
       w.link = link(b.link);
       w.price = money(b.price);
       w.notes = text(b.notes, 600);

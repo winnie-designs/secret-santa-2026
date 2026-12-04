@@ -22,6 +22,8 @@ export type WishItem = {
   ownerId: string;
   title: string;
   image?: string;
+  /** Which part of the picture shows on the card (the pop-up shows all of it). */
+  imageFocus?: Focus;
   link?: string;
   price?: number;
   notes?: string;

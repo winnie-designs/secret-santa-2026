@@ -5,7 +5,8 @@ import { getKey } from "@/lib/client";
 import { shrinkImage } from "@/lib/image";
 import { CategoryArt } from "./CategoryArt";
 import { firstName, hostFromUrl, money, possessive } from "@/lib/format";
-import type { EventView, WishItem } from "@/lib/types";
+import type { EventView, Focus, WishItem } from "@/lib/types";
+import { focusStyle } from "@/lib/picture";
 import { Icon } from "./Icon";
 import { Button, Chip, Dropdown, Loop, Field, Friends, IconButton, ImagePicker, Modal, Sketch, TextArea, useToast } from "./ui";
 
@@ -152,7 +153,7 @@ export function Wishlist({
                 {w.image ? (
                   <div className="wish-img">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={w.image} alt="" />
+                    <img src={w.image} alt="" style={focusStyle(w.imageFocus)} />
                   </div>
                 ) : (
                   <div className="wish-img">
@@ -170,15 +171,13 @@ export function Wishlist({
                       <Loop pad={[7, 4]} />
                     </a>
                   )}
-                  <div className="wish-foot">
-                    <span>Added {new Date(w.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
-                    {(isMine || view.host) && (
-                      <span className="row" style={{ gap: 0 }}>
-                        {isMine && <IconButton icon="edit" label="Edit" size={17} onClick={() => setEditing(w)} />}
-                        <IconButton icon="trash" label="Remove" circle="var(--red-ink)" size={17} onClick={() => remove(w)} />
-                      </span>
-                    )}
-                  </div>
+                  {/* Just the buttons here; the date added shows when the card is opened. */}
+                  {(isMine || view.host) && (
+                    <div className="wish-foot wish-foot-buttons">
+                      {isMine && <IconButton icon="edit" label="Edit" size={17} onClick={() => setEditing(w)} />}
+                      <IconButton icon="trash" label="Remove" circle="var(--red-ink)" size={17} onClick={() => remove(w)} />
+                    </div>
+                  )}
                 </div>
               </Sketch>
             ))}
@@ -286,6 +285,8 @@ function WishForm({ eventId, wish, act, onClose }: { eventId: string; wish: Wish
   const toast = useToast();
   const [title, setTitle] = useState(wish?.title ?? "");
   const [image, setImage] = useState<string | undefined>(wish?.image);
+  // Which part of the picture shows on the card: drag it and zoom in the picture box.
+  const [imageFocus, setImageFocus] = useState<Focus>(wish?.imageFocus ?? { x: 50, y: 50 });
   const [link, setLink] = useState(wish?.link ?? "");
   const [price, setPrice] = useState(wish?.price !== undefined ? String(wish.price) : "");
   const [notes, setNotes] = useState(wish?.notes ?? "");
@@ -307,6 +308,7 @@ function WishForm({ eventId, wish, act, onClose }: { eventId: string; wish: Wish
         const pic = await pictureFromLink(eventId, url, ctrl.signal);
         if (ctrl.signal.aborted) return;
         setImage(pic);
+        setImageFocus({ x: 50, y: 50 });
         setAutoPic(true);
         setPicNote("Found a picture from the link.");
       } catch (err) {
@@ -333,6 +335,7 @@ function WishForm({ eventId, wish, act, onClose }: { eventId: string; wish: Wish
         id: wish?.id,
         title,
         image: image ?? null,
+        imageFocus,
         link,
         price,
         notes,
@@ -371,8 +374,10 @@ function WishForm({ eventId, wish, act, onClose }: { eventId: string; wish: Wish
               setAutoPic(false);
               setPicNote(null);
             }}
-            height={150}
             max={800}
+            aspect={4 / 3}
+            focus={imageFocus}
+            onFocusChange={setImageFocus}
           />
         </div>
         <TextArea
