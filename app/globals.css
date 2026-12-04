@@ -1580,6 +1580,7 @@ textarea.input {
 .event-card-text {
   display: grid;
   gap: 6px;
+  min-width: 0;
   padding: 0 6px;
 }
 .event-card-name {
@@ -1588,6 +1589,7 @@ textarea.input {
   font-style: italic;
   font-size: 22px;
   line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 .event-card-desc {
   font-size: 14px;
@@ -1601,6 +1603,14 @@ textarea.input {
   }
   .event-card:not(:has(.event-card-img)) {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Phones: picture across the full card, name underneath */
+@media (max-width: 540px) {
+  .event-card {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    padding: 16px 16px 18px;
   }
 }
 
