@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { focusStyle } from "@/lib/picture";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { copy, personalLink } from "@/lib/client";
 import { countdown, dayToDate, firstName, longDate, money, shortDate, timeAgo } from "@/lib/format";
 import type { EventView } from "@/lib/types";
@@ -16,6 +16,7 @@ import { Wishlist } from "./Wishlist";
 type Act = (body: { type: string } & Record<string, unknown>) => Promise<EventView>;
 
 export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myKey: string | null }) {
+  const greeting = useFitOneLine<HTMLHeadingElement>(view.me.name);
   const toast = useToast();
   const meId = view.me.participantId;
   const [selected, setSelected] = useState<string | null>(null);
@@ -75,7 +76,7 @@ export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myK
 
         <section className="hero">
           <div className="hero-main">
-            <h1>
+            <h1 ref={greeting}>
               merry crisis, <em>{firstName(view.me.name)}</em> <span className="sparkle">✨</span>
             </h1>
             <SleighCountdown start={view.createdAt} date={view.date} />
@@ -469,7 +470,8 @@ function Notifications({ view, act }: { view: EventView; act: Act }) {
   }, [open]);
 
   return (
-    <div className="bell-wrap" ref={wrap}>
+    // Jingles every few seconds while there's something unread (and the list isn't open).
+    <div className={`bell-wrap ${unread > 0 && !open ? "ringing" : ""}`} ref={wrap}>
       <IconButton
         icon="bell"
         size={27}
@@ -589,4 +591,29 @@ function ProfileModal({ view, act, myKey, onClose }: { view: EventView; act: Act
       </form>
     </Modal>
   );
+}
+
+/**
+ * When a heading is kept to one line (on phones, by CSS), shrinks its text just enough to fit the width.
+ * Does nothing where the heading is allowed to wrap.
+ */
+function useFitOneLine<T extends HTMLElement>(text: string) {
+  const ref = useRef<T>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const box = el?.closest(".hero") ?? el?.parentElement;
+    if (!el || !box) return;
+    const fit = () => {
+      el.style.fontSize = "";
+      if (getComputedStyle(el).whiteSpace !== "nowrap") return;
+      const over = el.scrollWidth / el.clientWidth;
+      if (over > 1) el.style.fontSize = `${Math.floor((parseFloat(getComputedStyle(el).fontSize) / over) * 10) / 10}px`;
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    const watch = new ResizeObserver(fit);
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, [text]);
+  return ref;
 }

@@ -783,9 +783,26 @@ textarea.input {
   }
 }
 @media (max-width: 540px) {
+  /* Phones: the greeting on one line (it shrinks to fit, see useFitOneLine), then the friends, then the countdown. */
   .hero {
-    flex-direction: column-reverse;
+    flex-direction: column;
     align-items: flex-start;
+    gap: 14px;
+  }
+  .hero-main {
+    display: contents;
+  }
+  .hero h1 {
+    align-self: stretch;
+    white-space: nowrap;
+  }
+  .hero .friends {
+    order: 1;
+  }
+  .hero .sleigh-countdown {
+    order: 2;
+    align-self: stretch;
+    margin-top: 4px;
   }
 }
 
@@ -1810,4 +1827,24 @@ textarea.input {
   white-space: normal;
   overflow-wrap: anywhere;
   user-select: all;
+}
+
+/* Notifications bell: a short jingle every few seconds while there are unread notices. */
+.bell-wrap.ringing .icon-btn > svg:not(.scribble) {
+  transform-origin: 50% 12%;
+  animation: bell-jingle 4.5s ease-in-out 1s infinite;
+}
+@keyframes bell-jingle {
+  0% { transform: rotate(0); }
+  3% { transform: rotate(16deg); }
+  6.5% { transform: rotate(-14deg); }
+  10% { transform: rotate(10deg); }
+  13.5% { transform: rotate(-7deg); }
+  17% { transform: rotate(3deg); }
+  20%, 100% { transform: rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bell-wrap.ringing .icon-btn > svg:not(.scribble) {
+    animation: none;
+  }
 }
