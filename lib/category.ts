@@ -57,7 +57,13 @@ const CATEGORIES: Category[] = [
   {
     id: "jewelry",
     label: "Jewellery",
-    words: ["necklace", "ring", "earring", "bracelet", "jewel", "pendant", "chain", "watch", "anklet", "mejuri", "pandora", "tiffany"],
+    words: [
+      "necklace", "ring", "earring", "bracelet", "jewel", "pendant", "chain", "watch", "anklet",
+      "hoop", "stud ", "bangle", "cuff ", "cufflink", "choker", "locket", "brooch", "charm ", "piercing",
+      "gemstone", "birthstone",
+      "mejuri", "pandora", "tiffany", "swarovski", "missoma", "monica vinader", "david yurman", "kendra scott",
+      "gorjana", "catbird", "cartier", "astrid", "ana luisa", "brilliant earth", "vrai",
+    ],
     icon: ["M7 5 L17 5 L20.4 9.5 L12 19.8 L3.6 9.5 Z", "M3.6 9.5 L20.4 9.5", "M9.6 5 L8.4 9.5 L12 19.8 L15.6 9.5 L14.4 5"],
   },
   {
