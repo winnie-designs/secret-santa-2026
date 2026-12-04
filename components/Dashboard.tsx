@@ -272,7 +272,7 @@ function GuestList({
                 <span className="guest-meta" style={{ display: "block" }}>
                   {p.joined ? `${count} ${count === 1 ? "wish" : "wishes"}` : "Invited"}
                 </span>
-                {!p.joined && <span className="guest-pending-note">not joined yet</span>}
+                {!p.joined && <span className="guest-pending-note">Invited</span>}
               </span>
             </button>
           );
