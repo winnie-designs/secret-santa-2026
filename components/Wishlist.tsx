@@ -378,6 +378,7 @@ function WishForm({ eventId, wish, act, onClose }: { eventId: string; wish: Wish
             aspect={4 / 3}
             focus={imageFocus}
             onFocusChange={setImageFocus}
+            zoomable={false}
           />
         </div>
         <TextArea

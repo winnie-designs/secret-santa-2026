@@ -940,6 +940,7 @@ export function ImagePicker({
   aspect,
   focus,
   onFocusChange,
+  zoomable = true,
 }: {
   value?: string;
   onChange: (v: string | undefined) => void;
@@ -952,6 +953,8 @@ export function ImagePicker({
   /** Which part of the picture stays in view; drag the picture (and use the zoom slider) to change it. */
   focus?: Focus;
   onFocusChange?: (f: Focus) => void;
+  /** Show the zoom slider (and + / − keys). Off: the picture can only be dragged. */
+  zoomable?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const img = useRef<HTMLImageElement>(null);
@@ -1028,7 +1031,7 @@ export function ImagePicker({
         }}
         onKeyDown={(e) => {
           if (!movable) return;
-          if (e.key === "+" || e.key === "=" || e.key === "-") {
+          if (zoomable && (e.key === "+" || e.key === "=" || e.key === "-")) {
             e.preventDefault();
             setZoom(zoom + (e.key === "-" ? -0.1 : 0.1));
             return;
@@ -1043,7 +1046,13 @@ export function ImagePicker({
           e.preventDefault();
           pick(e.dataTransfer.files?.[0]);
         }}
-        aria-label={value ? (movable ? "Change picture, or use the arrow keys to move it and + or − to zoom" : "Change picture") : label}
+        aria-label={
+          value
+            ? movable
+              ? `Change picture, or use the arrow keys to move it${zoomable ? " and + or − to zoom" : ""}`
+              : "Change picture"
+            : label
+        }
       >
         <Scribble shape={round ? "circle" : "rounded"} radius={16} stroke="var(--faint)" roughness={1.6} />
         <span className="picker-inner">
@@ -1062,7 +1071,7 @@ export function ImagePicker({
         </span>
       </button>
       <input ref={input} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
-      {movable && (
+      {movable && zoomable && (
         <label className="zoom-row">
           <span className="small muted">Zoom</span>
           <input
@@ -1078,7 +1087,11 @@ export function ImagePicker({
       )}
       {value && (
         <div className="row" style={{ justifyContent: round ? "center" : "flex-start", gap: 14, flexWrap: "wrap" }}>
-          {movable && <span className="small muted">Drag the picture to choose what shows, and zoom in to fit it.</span>}
+          {movable && (
+            <span className="small muted">
+              {zoomable ? "Drag the picture to choose what shows, and zoom in to fit it." : "Drag the picture to choose what shows."}
+            </span>
+          )}
           <Quiet onClick={() => input.current?.click()}>Change</Quiet>
           <Quiet danger onClick={() => onChange(undefined)}>
             Remove
