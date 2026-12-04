@@ -108,7 +108,10 @@ export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myK
             </div>
             <div className={pane("countdown")}>
               {/* Small screens only: a header, and the friends again centred over the countdown on its own tab. */}
-              <h2 className="countdown-title">Countdown to {view.name}</h2>
+              <h2 className="countdown-title">
+                Countdown to
+                <span className="countdown-event">{view.name}</span>
+              </h2>
               <Friends className="countdown-friends" />
               <SleighCountdown start={view.createdAt} date={view.date} />
             </div>

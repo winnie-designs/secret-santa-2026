@@ -860,6 +860,16 @@ textarea.input {
   }
   .countdown-title {
     display: block;
+  }
+  /* The exchange's name on its own line, in the same type as on the exchange card, smaller than the header. */
+  .countdown-event {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    font-style: italic;
+    font-size: 28px;
+    line-height: 1.15;
     overflow-wrap: anywhere;
   }
   .friends-group.countdown-friends {
