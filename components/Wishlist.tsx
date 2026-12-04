@@ -42,6 +42,9 @@ export function Wishlist({
   const toast = useToast();
   const [sort, setSort] = useState<Sort>("new");
   const [editing, setEditing] = useState<WishItem | "new" | null>(null);
+  // The wish shown large in a popup, by id so it stays up to date as the dashboard refreshes.
+  const [openId, setOpenId] = useState<string | null>(null);
+  const opened = openId ? view.wishes.find((w) => w.id === openId) ?? null : null;
 
   useEffect(() => {
     if (addRequest) setEditing("new");
@@ -129,7 +132,23 @@ export function Wishlist({
         ) : (
           <div className="wishes">
             {items.map((w) => (
-              <Sketch as="article" key={w.id} className="wish">
+              <Sketch
+                as="article"
+                key={w.id}
+                className="wish wish-openable"
+                role="button"
+                tabIndex={0}
+                aria-label={`Open “${w.title}”`}
+                onClick={(e) => {
+                  if ((e.target as HTMLElement).closest("a, button")) return;
+                  setOpenId(w.id);
+                }}
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+                  e.preventDefault();
+                  setOpenId(w.id);
+                }}
+              >
                 {w.image ? (
                   <div className="wish-img">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -174,6 +193,22 @@ export function Wishlist({
           </div>
         )}
 
+        {opened && (
+          <WishDetail
+            wish={opened}
+            canEdit={isMine}
+            canRemove={isMine || !!view.host}
+            onEdit={() => {
+              setOpenId(null);
+              setEditing(opened);
+            }}
+            onRemove={async () => {
+              await remove(opened);
+            }}
+            onClose={() => setOpenId(null)}
+          />
+        )}
+
         {editing && <WishForm eventId={view.id} wish={editing === "new" ? null : editing} act={act} onClose={() => setEditing(null)} />}
       </section>
     </>
@@ -195,6 +230,56 @@ async function pictureFromLink(eventId: string, url: string, signal: AbortSignal
   }
   const blob = await res.blob();
   return shrinkImage(new File([blob], "picture", { type: blob.type }), 800);
+}
+
+/** A wish shown large: the whole picture, title, price, notes and shop link. */
+function WishDetail({
+  wish: w,
+  canEdit,
+  canRemove,
+  onEdit,
+  onRemove,
+  onClose,
+}: {
+  wish: WishItem;
+  canEdit: boolean;
+  canRemove: boolean;
+  onEdit: () => void;
+  onRemove: () => Promise<void>;
+  onClose: () => void;
+}) {
+  return (
+    <Modal open onClose={onClose} title={w.title}>
+      <div className="wish-detail">
+        <div className="wish-detail-img">
+          {w.image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={w.image} alt="" />
+          ) : (
+            <CategoryArt title={w.title} link={w.link} />
+          )}
+        </div>
+        {w.price !== undefined && <div className="wish-price wish-detail-price">{money(w.price)}</div>}
+        {w.notes && <p className="wish-detail-notes">{w.notes}</p>}
+        {w.link && (
+          <a href={w.link} target="_blank" rel="noopener noreferrer" className="quiet" style={{ justifySelf: "start" }}>
+            <Icon name="external" size={16} />
+            Open on {hostFromUrl(w.link)}
+            <Loop pad={[7, 4]} />
+          </a>
+        )}
+        <div className="wish-foot">
+          <span>Added {new Date(w.createdAt).toLocaleDateString(undefined, { month: "long", day: "numeric" })}</span>
+          {canRemove && (
+            <span className="row" style={{ gap: 0 }}>
+              {canEdit && <IconButton icon="edit" label="Edit" size={18} onClick={onEdit} />}
+              <IconButton icon="trash" label="Remove" size={18} onClick={() => void onRemove()} />
+            </span>
+          )}
+        </div>
+      </div>
+    </Modal>
+  );
 }
 
 function WishForm({ eventId, wish, act, onClose }: { eventId: string; wish: WishItem | null; act: Act; onClose: () => void }) {
