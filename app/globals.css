@@ -1145,6 +1145,10 @@ textarea.input {
 .bell-wrap {
   position: relative;
 }
+.bell-wrap > .icon-btn {
+  width: 48px;
+  height: 48px;
+}
 .bell-count {
   position: absolute;
   top: 3px;
