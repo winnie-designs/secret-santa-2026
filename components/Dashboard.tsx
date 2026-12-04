@@ -166,6 +166,8 @@ function EventCard({ view }: { view: EventView }) {
 
 /* --- Guest list (left column) ------------------------------------- */
 
+const GUESTS_SHOWN = 4;
+
 function GuestList({
   view,
   onPick,
@@ -176,6 +178,10 @@ function GuestList({
   onAdd?: () => void;
 }) {
   const joined = view.participants.filter((p) => p.joined).length;
+  // The first four guests show; the rest wait behind "See more" so the card stays short.
+  const [showAll, setShowAll] = useState(false);
+  const extra = view.participants.length - GUESTS_SHOWN;
+  const shown = showAll ? view.participants : view.participants.slice(0, GUESTS_SHOWN);
   return (
     <Sketch as="aside" className="guests" aria-label="Guest list">
       <div className="spread" style={{ padding: "0 8px 10px" }}>
@@ -185,7 +191,7 @@ function GuestList({
         </span>
       </div>
       <div className="stack guest-stack" style={{ gap: 2 }}>
-        {view.participants.map((p) => {
+        {shown.map((p) => {
           const count = view.wishes.filter((w) => w.ownerId === p.id).length;
           const isMe = p.id === view.me.participantId;
           return (
@@ -208,11 +214,18 @@ function GuestList({
           );
         })}
       </div>
-      {onAdd && (
-        <div style={{ padding: "12px 8px 0" }}>
-          <Quiet icon="plus" onClick={onAdd}>
-            Add a guest
-          </Quiet>
+      {(extra > 0 || onAdd) && (
+        <div className="guest-actions">
+          {extra > 0 && (
+            <Quiet onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
+              {showAll ? "See less" : "See more"}
+            </Quiet>
+          )}
+          {onAdd && (
+            <Quiet icon="plus" onClick={onAdd}>
+              Add a guest
+            </Quiet>
+          )}
         </div>
       )}
     </Sketch>
