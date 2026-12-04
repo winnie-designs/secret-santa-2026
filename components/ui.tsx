@@ -876,6 +876,7 @@ export function Modal({
   sub,
   wide,
   onBack,
+  centered,
   children,
 }: {
   open: boolean;
@@ -883,6 +884,8 @@ export function Modal({
   title: string;
   sub?: React.ReactNode;
   wide?: boolean;
+  /** Sits in the middle of the screen instead of near the top. */
+  centered?: boolean;
   /** Shows a back button in place of the close mark. */
   onBack?: () => void;
   children: React.ReactNode;
@@ -919,7 +922,7 @@ export function Modal({
   if (!open) return null;
   return (
     <>
-      <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={`overlay ${centered ? "overlay-center" : ""}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
         <div className={`sheet ${wide ? "wide" : ""}`} role="dialog" aria-modal="true" aria-label={title} ref={sheet}>
           <Scribble radius={22} stroke="var(--ink)" roughness={1.1} />
           {onBack ? (

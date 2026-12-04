@@ -1268,6 +1268,18 @@ textarea.input {
   /* "Post" sits as far from the right edge as from the bottom. */
   padding: 0 16px 10px 10px;
 }
+/* In the small-screen pop-up: the box holds just the writing (and photo); the photo icon and
+   Post sit underneath it, lined up with its right edge. */
+.composer-popup .composer-box textarea.input {
+  padding-bottom: 14px;
+}
+.composer-popup > .composer-actions {
+  padding: 0 6px 0 0;
+}
+.overlay.overlay-center {
+  place-items: center;
+  padding: 16px;
+}
 .posts {
   display: grid;
   gap: 18px;

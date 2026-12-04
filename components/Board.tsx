@@ -82,9 +82,18 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
 
   const posts = view.posts.slice().sort((a, b) => b.createdAt - a.createdAt);
 
-  // One outlined box: what you write, the photo you picked, and the photo + Post buttons.
-  const composer = (
-    <div className="composer">
+  const composerActions = (
+    <div className="composer-actions">
+      <IconButton icon="image" redHover label={photo ? "Change photo" : "Add a photo"} size={18} onClick={pick} />
+      <Quiet className="red-hover" onClick={post} disabled={busy || !ready}>
+        {busy ? "Posting…" : "Post"}
+      </Quiet>
+    </div>
+  );
+  // An outlined box with what you write and the photo you picked. Wider screens keep the photo + Post
+  // buttons inside the box; the small-screen pop-up puts them underneath it.
+  const composer = (popup: boolean) => (
+    <div className={`composer ${popup ? "composer-popup" : ""}`}>
       <div className="field-control composer-box">
         <textarea
           className="input"
@@ -98,14 +107,10 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
           }}
         />
         {photo && <PhotoPreview src={photo} onRemove={() => setPhoto(null)} />}
-        <div className="composer-actions">
-          <IconButton icon="image" redHover label={photo ? "Change photo" : "Add a photo"} size={18} onClick={pick} />
-          <Quiet className="red-hover" onClick={post} disabled={busy || !ready}>
-            {busy ? "Posting…" : "Post"}
-          </Quiet>
-        </div>
+        {!popup && composerActions}
         <Scribble radius={14} stroke="var(--ink)" roughness={1} />
       </div>
+      {popup && composerActions}
     </div>
   );
 
@@ -119,7 +124,7 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
             <h2>Post an update</h2>
           </div>
         </div>
-        {composer}
+        {composer(false)}
       </div>
 
       <div className="section-head board-head">
@@ -143,8 +148,8 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
         </Button>
       </div>
       {composeOpen && (
-        <Modal open onClose={() => setComposeOpen(false)} title="Post an update">
-          {composer}
+        <Modal open centered onClose={() => setComposeOpen(false)} title="Post an update">
+          {composer(true)}
         </Modal>
       )}
     </section>
