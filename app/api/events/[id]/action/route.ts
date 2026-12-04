@@ -206,6 +206,19 @@ function run(ev: EventRecord, auth: Auth, b: Body) {
       ev.posts = ev.posts.filter((p) => p.id !== post.id);
       return;
     }
+    case "comment.edit": {
+      const post = ev.posts.find((p) => p.id === b.postId);
+      const c = post?.comments.find((c) => c.id === b.commentId);
+      if (!post || !c) throw new InputError("That reply was removed.");
+      if (c.authorId !== actor) throw new InputError("You can only edit your own replies.");
+      // The photo: left out keeps it, null takes it off, a new picture replaces it.
+      const pic = b.image === undefined ? c.image : image(b.image);
+      c.text = text(b.text, 800, pic ? {} : { required: "Write something or add a photo first." }) ?? "";
+      if (pic) c.image = pic;
+      else delete c.image;
+      c.editedAt = Date.now();
+      return;
+    }
     case "comment.delete": {
       const post = ev.posts.find((p) => p.id === b.postId);
       const c = post?.comments.find((c) => c.id === b.commentId);

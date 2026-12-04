@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { timeAgo } from "@/lib/format";
 import { shrinkImage } from "@/lib/image";
 import { Icon } from "./Icon";
-import type { EventView, Post } from "@/lib/types";
+import type { Comment, EventView, Post } from "@/lib/types";
 import { ActionMenu, Avatar, Button, IconButton, Modal, PEN, Quiet, Scribble, Sketch, useToast } from "./ui";
 
 type Act = (body: { type: string } & Record<string, unknown>) => Promise<EventView>;
@@ -191,29 +191,26 @@ function PostCard({
           />
         )}
       </div>
-      <Modal
+      <ConfirmDelete
+        what="post"
         open={confirmDelete}
-        onClose={() => setConfirmDelete(false)}
-        title="are you sure you want to delete this post?"
-        sub="teddy supports your first amendment rights"
-      >
-        <div className="sheet-actions" style={{ marginTop: 0 }}>
-          <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
-            Cancel
-          </Button>
-          <Button
-            variant="red"
-            disabled={busy}
-            onClick={async () => {
-              if (await run({ type: "post.delete", postId: post.id })) setConfirmDelete(false);
-            }}
-          >
-            {busy ? "Deleting…" : "Delete"}
-          </Button>
-        </div>
-      </Modal>
+        busy={busy}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={async () => {
+          if (await run({ type: "post.delete", postId: post.id })) setConfirmDelete(false);
+        }}
+      />
       {editing ? (
-        <EditPost post={post} busy={busy} onCancel={() => setEditing(false)} onSave={async (body) => (await run(body)) && setEditing(false)} />
+        <EditBox
+          label="Edit your post"
+          text={post.text}
+          image={post.image}
+          busy={busy}
+          onCancel={() => setEditing(false)}
+          onSave={async (text, image) => {
+            if (await run({ type: "post.edit", postId: post.id, text, image })) setEditing(false);
+          }}
+        />
       ) : (
         <>
           {post.text && <p className="post-text">{post.text}</p>}
@@ -226,32 +223,9 @@ function PostCard({
 
       {post.comments.length > 0 && (
         <div className="comments">
-          {post.comments.map((c) => {
-            const who = person(c.authorId);
-            return (
-              <div key={c.id} className="comment">
-                <Avatar name={who.name} src={who.avatar} size={26} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <span className="who">{who.name}</span>
-                  <span className="muted small">{timeAgo(c.createdAt)}</span>
-                  {c.text && <div className="post-text">{c.text}</div>}
-                  {c.image && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.image} alt={`Photo from ${who.name}`} className="post-photo comment-photo" loading="lazy" />
-                  )}
-                </div>
-                {(c.authorId === me || isHost) && (
-                  <Quiet
-                    danger
-                    aria-label="Remove reply"
-                    onClick={() => confirm("remove this reply?") && run({ type: "comment.delete", postId: post.id, commentId: c.id })}
-                  >
-                    ×
-                  </Quiet>
-                )}
-              </div>
-            );
-          })}
+          {post.comments.map((c) => (
+            <Reply key={c.id} postId={post.id} comment={c} me={me} isHost={isHost} person={person} busy={busy} run={run} />
+          ))}
         </div>
       )}
 
@@ -281,42 +255,150 @@ function PostCard({
   );
 }
 
-/** Changing a post in place: the same box as writing one, with your words and photo filled in. */
-function EditPost({
-  post,
+/** One reply under a post, with a "…" menu: Edit (your own) and Delete (yours, or any as host). */
+function Reply({
+  postId,
+  comment: c,
+  me,
+  isHost,
+  person,
   busy,
+  run,
+}: {
+  postId: string;
+  comment: Comment;
+  me: string;
+  isHost: boolean;
+  person: (id: string) => { name: string; avatar?: string };
+  busy: boolean;
+  run: (body: { type: string } & Record<string, unknown>) => Promise<boolean>;
+}) {
+  const who = person(c.authorId);
+  const mine = c.authorId === me;
+  const [editing, setEditing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  return (
+    <div className="comment">
+      <Avatar name={who.name} src={who.avatar} size={26} />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <span className="who">{who.name}</span>
+        <span className="muted small">
+          {timeAgo(c.createdAt)}
+          {c.editedAt && " · edited"}
+        </span>
+        {editing ? (
+          <EditBox
+            label="Edit your reply"
+            text={c.text}
+            image={c.image}
+            busy={busy}
+            small
+            onCancel={() => setEditing(false)}
+            onSave={async (text, image) => {
+              if (await run({ type: "comment.edit", postId, commentId: c.id, text, image })) setEditing(false);
+            }}
+          />
+        ) : (
+          <>
+            {c.text && <div className="post-text">{c.text}</div>}
+            {c.image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={c.image} alt={`Photo from ${who.name}`} className="post-photo comment-photo" loading="lazy" />
+            )}
+          </>
+        )}
+      </div>
+      {(mine || isHost) && (
+        <ActionMenu
+          label="Reply options"
+          items={[
+            ...(mine ? [{ label: "Edit", icon: "edit", onSelect: () => setEditing(true) }] : []),
+            { label: "Delete", icon: "trash", danger: true, onSelect: () => setConfirmDelete(true) },
+          ]}
+        />
+      )}
+      <ConfirmDelete
+        what="reply"
+        open={confirmDelete}
+        busy={busy}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={async () => {
+          if (await run({ type: "comment.delete", postId, commentId: c.id })) setConfirmDelete(false);
+        }}
+      />
+    </div>
+  );
+}
+
+/** Asks before a post or reply is deleted. */
+function ConfirmDelete({
+  what,
+  open,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  what: "post" | "reply";
+  open: boolean;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Modal open={open} onClose={onCancel} title={`are you sure you want to delete this ${what}?`} sub="teddy supports your first amendment rights">
+      <div className="sheet-actions" style={{ marginTop: 0 }}>
+        <Button variant="ghost" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button variant="red" disabled={busy} onClick={onConfirm}>
+          {busy ? "Deleting…" : "Delete"}
+        </Button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Changing a post or reply in place: the same box as writing a post, with the words and photo filled in. */
+function EditBox({
+  label,
+  text: startText,
+  image: startImage,
+  busy,
+  small,
   onCancel,
   onSave,
 }: {
-  post: Post;
+  label: string;
+  text: string;
+  image?: string;
   busy: boolean;
+  small?: boolean;
   onCancel: () => void;
-  onSave: (body: { type: string } & Record<string, unknown>) => Promise<unknown>;
+  /** The photo is left out when unchanged, null when taken off, or the new picture. */
+  onSave: (text: string, image: string | null | undefined) => Promise<void>;
 }) {
-  const [text, setText] = useState(post.text);
-  const { photo, setPhoto, pick, fileInput } = useAttachPhoto(post.image ?? null);
+  const [text, setText] = useState(startText);
+  const { photo, setPhoto, pick, fileInput } = useAttachPhoto(startImage ?? null);
   const ready = !!text.trim() || !!photo;
   const save = () => {
     if (!ready || busy) return;
-    // Only send the photo when it changed: null takes it off, a new one replaces it.
-    const image = photo === (post.image ?? null) ? undefined : photo;
-    void onSave({ type: "post.edit", postId: post.id, text, image });
+    void onSave(text, photo === (startImage ?? null) ? undefined : photo);
   };
   return (
-    <div className="field-control composer-box post-edit">
+    <div className={`field-control composer-box post-edit ${small ? "small" : ""}`}>
       <textarea
         className="input"
-        aria-label="Edit your post"
+        aria-label={label}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        rows={3}
+        rows={small ? 2 : 3}
         autoFocus
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save();
           if (e.key === "Escape") onCancel();
         }}
       />
-      {photo && <PhotoPreview src={photo} onRemove={() => setPhoto(null)} />}
+      {photo && <PhotoPreview src={photo} onRemove={() => setPhoto(null)} small={small} />}
       <div className="composer-actions">
         <IconButton icon="image" redHover label={photo ? "Change photo" : "Add a photo"} size={18} onClick={pick} />
         {fileInput}
