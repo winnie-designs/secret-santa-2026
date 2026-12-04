@@ -798,6 +798,7 @@ textarea.input {
   }
   .hero .friends {
     order: 1;
+    align-self: center;
   }
   .hero .sleigh-countdown {
     order: 2;
