@@ -1805,3 +1805,9 @@ textarea.input {
     align-items: flex-start;
   }
 }
+/* Profile: the whole private link, wrapped so none of it is cut off. */
+.linkbox-full code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

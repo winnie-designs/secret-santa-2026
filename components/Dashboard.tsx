@@ -518,7 +518,8 @@ function ProfileModal({ view, act, myKey, onClose }: { view: EventView; act: Act
   const [busy, setBusy] = useState(false);
   const inDraw = !!view.me.participantId;
   const link = myKey ? personalLink(view.id, myKey) : null;
-  const [showQr, setShowQr] = useState(false);
+  // Under the private link: nothing, the link itself (after copying it), or its QR code.
+  const [shown, setShown] = useState<"link" | "qr" | null>(null);
 
   return (
     <Modal open onClose={onClose} title="Your profile">
@@ -547,14 +548,25 @@ function ProfileModal({ view, act, myKey, onClose }: { view: EventView; act: Act
             <span className="field-label">{view.host ? "Your host link" : "Your private link"}</span>
             <span className="small muted">Open it on another device to get back in. Don’t share it.</span>
             <div className="row wrap" style={{ gap: 18 }}>
-              <Quiet icon="copy" onClick={async () => toast((await copy(link)) ? "Link copied." : "Couldn’t copy.")}>
+              <Quiet
+                icon="copy"
+                onClick={async () => {
+                  setShown("link");
+                  toast((await copy(link)) ? "Link copied." : "Couldn’t copy. Select the link instead.");
+                }}
+              >
                 Copy link
               </Quiet>
-              <Quiet icon="qr" aria-expanded={showQr} onClick={() => setShowQr((v) => !v)}>
-                {showQr ? "Hide QR code" : "Show QR code"}
+              <Quiet icon="qr" aria-expanded={shown === "qr"} onClick={() => setShown(shown === "qr" ? null : "qr")}>
+                {shown === "qr" ? "Hide QR code" : "Show QR code"}
               </Quiet>
             </div>
-            {showQr && (
+            {shown === "link" && (
+              <Sketch className="linkbox linkbox-full">
+                <code>{link}</code>
+              </Sketch>
+            )}
+            {shown === "qr" && (
               <div className="qr-panel">
                 <QrCode value={link} label={`QR code for your ${view.host ? "host" : "private"} link`} />
                 <span className="small muted">
