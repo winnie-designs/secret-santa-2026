@@ -813,8 +813,8 @@ textarea.input {
   }
 }
 @media (max-width: 540px) {
-  /* Phones: the greeting (shrinks to fit, see useFitOneLine) with the friends, small, to its right;
-     the countdown underneath across the full width. */
+  /* Phones: the greeting across the full width (shrinks to fit, see useFitOneLine), the friends
+     tucked in beside its shorter second line; the countdown underneath. */
   .hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -826,13 +826,19 @@ textarea.input {
   }
   .hero h1 {
     grid-row: 1;
-    grid-column: 1;
+    grid-column: 1 / -1;
+    font-size: 46px;
     white-space: nowrap;
+  }
+  /* Room kept at the end of the name line for the friends, so a long name shrinks rather than runs into them. */
+  .hero h1 .sparkle {
+    padding-right: 124px;
   }
   .hero .friends {
     grid-row: 1;
     grid-column: 2;
-    width: 96px;
+    align-self: end;
+    width: 116px;
   }
   .hero .sleigh-countdown {
     grid-column: 1 / -1;
@@ -842,10 +848,20 @@ textarea.input {
 
 /* The countdown tab (small screens): the friends centred over the countdown, the pair centred
    in the space between the top bar and the dock. Wider screens already show the friends. */
-.friends-group.countdown-friends {
+.friends-group.countdown-friends,
+.countdown-title {
   display: none;
 }
 @media (max-width: 900px) {
+  /* Tab headers: "Community board" and "Countdown to …" the same size. */
+  .board-head h2,
+  .countdown-title {
+    font-size: 40px;
+  }
+  .countdown-title {
+    display: block;
+    overflow-wrap: anywhere;
+  }
   .friends-group.countdown-friends {
     display: flex;
     grid-column: 1 / -1;
@@ -861,14 +877,24 @@ textarea.input {
   .dash.tab-countdown .dash-grid {
     display: none;
   }
+  /* The header at the top (where "Community board" sits on the post tab); the friends and the
+     countdown in the space below it, a little above the middle. */
   .dash.tab-countdown .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
     min-height: calc(100svh - 218px - env(safe-area-inset-bottom));
-    align-content: center;
-    /* Sits a little above the middle. */
-    padding: 0 0 90px;
+    padding: 30px 0 90px;
   }
   .dash.tab-countdown .hero-main {
-    align-self: center;
+    display: contents;
+  }
+  .dash.tab-countdown .friends-group.countdown-friends {
+    margin: auto auto 18px;
+  }
+  .dash.tab-countdown .sleigh-countdown {
+    margin-bottom: auto;
   }
   /* The numbers sit fully below the sleigh, the tree and the lines under its date. */
   .sleigh-countdown .countdown {
@@ -2157,6 +2183,10 @@ textarea.input {
   }
   .hero:not(:has(.pane:not(.pane-off))) + .dash-grid {
     margin-top: 30px;
+  }
+  /* Same for a column with nothing showing, so every tab's header starts at the same height. */
+  :is(.side-col, .main-col):not(:has(.pane:not(.pane-off))) {
+    display: none;
   }
   /* The dock has the profile, so the top bar keeps just the bell. */
   .topbar .profile-btn {
