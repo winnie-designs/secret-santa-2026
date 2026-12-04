@@ -1215,6 +1215,10 @@ textarea.input {
   align-items: center;
   margin-top: 10px;
 }
+/* The photo icon sits as close to Reply as it does to Post in the post box. */
+.reply-row > .icon-btn {
+  margin-right: -4px;
+}
 
 /* Notifications */
 .bell-wrap {

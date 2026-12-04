@@ -103,7 +103,7 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
           />
           {photo && <PhotoPreview src={photo} onRemove={() => setPhoto(null)} />}
           <div className="composer-actions">
-            <IconButton icon="image" redHover label={photo ? "Change photo" : "Add a photo"} onClick={pick} />
+            <IconButton icon="image" redHover label={photo ? "Change photo" : "Add a photo"} size={18} onClick={pick} />
             {fileInput}
             <Quiet className="red-hover" onClick={post} disabled={busy || !ready}>
               {busy ? "Posting…" : "Post"}
@@ -318,7 +318,7 @@ function EditPost({
       />
       {photo && <PhotoPreview src={photo} onRemove={() => setPhoto(null)} />}
       <div className="composer-actions">
-        <IconButton icon="image" redHover label={photo ? "Change photo" : "Add a photo"} onClick={pick} />
+        <IconButton icon="image" redHover label={photo ? "Change photo" : "Add a photo"} size={18} onClick={pick} />
         {fileInput}
         <Quiet onClick={onCancel}>Cancel</Quiet>
         <Button size="sm" onClick={save} disabled={busy || !ready}>
