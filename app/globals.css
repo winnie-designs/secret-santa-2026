@@ -1574,12 +1574,6 @@ textarea.input {
   gap: 12px;
   padding: 14px 14px 18px;
 }
-.event-card-pic {
-  position: relative;
-}
-.event-card-pic > .scribble {
-  display: none;
-}
 .event-card-img {
   position: relative;
   aspect-ratio: 4 / 3;
@@ -1620,26 +1614,12 @@ textarea.input {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* Phones: no card around it. The picture runs the width of the page, with the name,
-   description and link lined up under its left edge. */
+/* Phones: picture across the full card, name underneath */
 @media (max-width: 540px) {
   .event-card {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: 14px;
-    padding: 0;
-  }
-  .event-card > .scribble {
-    display: none;
-  }
-  .event-card-pic > .scribble {
-    display: block;
-  }
-  .event-card .event-card-text {
-    padding: 0;
-  }
-  .event-card .event-card-back {
-    margin: 0;
+    padding: 16px 16px 18px;
   }
 }
 

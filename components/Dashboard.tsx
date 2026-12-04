@@ -211,13 +211,9 @@ function EventCard({ view }: { view: EventView }) {
   return (
     <Sketch as="section" className="event-card" aria-label="The exchange">
       {view.image && (
-        <div className="event-card-pic">
-          <div className="event-card-img">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={view.image} alt="" style={focusStyle(f)} />
-          </div>
-          {/* Phones only: the card's outline is gone there, so the picture gets its own. */}
-          <Scribble radius={14} stroke="var(--ink)" roughness={1} />
+        <div className="event-card-img">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={view.image} alt="" style={focusStyle(f)} />
         </div>
       )}
       <div className="event-card-text">
