@@ -93,7 +93,7 @@ export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myK
               className="profile-btn"
             >
               <span className="jingle">
-                <Avatar name={view.me.name} src={view.me.avatar} size={38} />
+                <Avatar name={view.me.name} src={view.me.avatar} focus={view.me.avatarFocus} size={38} />
               </span>
             </button>
           </div>
@@ -259,7 +259,7 @@ function GuestList({
           const isMe = p.id === view.me.participantId;
           return (
             <button key={p.id} type="button" className="guest" onClick={() => onPick(p.id)}>
-              <Avatar name={p.name} src={p.avatar} size={36} />
+              <Avatar name={p.name} src={p.avatar} focus={p.avatarFocus} size={36} />
               <span style={{ minWidth: 0 }}>
                 <span className="guest-name">
                   <span className="guest-name-text">
@@ -469,7 +469,7 @@ function DetailsCard({ view, onSeeList, onAddWish }: { view: EventView; onSeeLis
             <>
               <span className="eyebrow">Your person is:</span>
               <div className="row" style={{ gap: 14, alignItems: "center" }}>
-                <Avatar name={view.match.name} src={view.match.avatar} size={56} />
+                <Avatar name={view.match.name} src={view.match.avatar} focus={view.match.avatarFocus} size={56} />
                 <div className="match-name">{view.match.name}</div>
               </div>
               <div>
@@ -595,6 +595,7 @@ function ProfileForm({ view, act, myKey, onClose }: { view: EventView; act: Act;
   const [name, setName] = useState(view.me.name);
   const [email, setEmail] = useState(view.me.email);
   const [avatar, setAvatar] = useState(view.me.avatar);
+  const [avatarFocus, setAvatarFocus] = useState(view.me.avatarFocus);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const inDraw = !!view.me.participantId;
@@ -611,7 +612,7 @@ function ProfileForm({ view, act, myKey, onClose }: { view: EventView; act: Act;
         setBusy(true);
         setError(null);
         try {
-          await act({ type: "profile", name, email, avatar: inDraw ? avatar ?? null : undefined });
+          await act({ type: "profile", name, email, avatar: inDraw ? avatar ?? null : undefined, avatarFocus });
           toast("Profile saved.");
           if (onClose) onClose();
           else setBusy(false);
@@ -621,7 +622,19 @@ function ProfileForm({ view, act, myKey, onClose }: { view: EventView; act: Act;
         }
       }}
     >
-      {inDraw && <ImagePicker value={avatar} onChange={setAvatar} round height={104} label="Add a photo" max={500} />}
+      {inDraw && (
+        <ImagePicker
+          value={avatar}
+          onChange={setAvatar}
+          round
+          height={104}
+          label="Add a photo"
+          max={500}
+          focus={avatarFocus}
+          onFocusChange={setAvatarFocus}
+          zoomable={false}
+        />
+      )}
       <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} />
       <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       {link && (

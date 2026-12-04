@@ -395,7 +395,10 @@ textarea.input {
   flex: none;
   border-radius: 50%;
 }
+/* Pinned 3px inside the circle so a tall or wide photo is always cropped to it. */
 .avatar img {
+  position: absolute;
+  inset: 3px;
   width: calc(100% - 6px);
   height: calc(100% - 6px);
   border-radius: 50%;

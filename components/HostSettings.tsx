@@ -324,7 +324,7 @@ function GuestRow({ p, view, act }: { p: PersonView; view: EventView; act: Act }
   return (
     <div className="guest-admin-row">
       <Scribble shape="line" stroke="var(--faint)" inset={0} />
-      <Avatar name={p.name} src={p.avatar} size={38} />
+      <Avatar name={p.name} src={p.avatar} focus={p.avatarFocus} size={38} />
       <div style={{ minWidth: 0 }}>
         <div style={{ fontWeight: 700 }}>
           {p.name}

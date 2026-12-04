@@ -49,7 +49,7 @@ export function Reveal({ view, onDone }: { view: EventView; onDone: () => Promis
             <div className="gift-tag">
               <Scribble radius={26} />
               <span className="eyebrow">Your person is:</span>
-              <Avatar name={match.name} src={match.avatar} size={84} />
+              <Avatar name={match.name} src={match.avatar} focus={match.avatarFocus} size={84} />
               <div className="match-name">{match.name}</div>
               <span className="ink-2" style={{ fontWeight: 700 }}>
                 {money(view.budget)} budget · {longDate(view.date)}

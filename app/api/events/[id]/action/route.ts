@@ -116,6 +116,7 @@ function run(ev: EventRecord, auth: Auth, b: Body) {
         me.name = name;
         me.email = mail;
         me.avatar = avatar;
+        me.avatarFocus = avatar ? focus(b.avatarFocus) : undefined;
       }
       if (auth.role === "organizer") {
         ev.organizer.name = name;

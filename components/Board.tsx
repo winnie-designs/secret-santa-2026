@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { timeAgo } from "@/lib/format";
 import { shrinkImage } from "@/lib/image";
 import { Icon } from "./Icon";
-import type { Comment, EventView, Post } from "@/lib/types";
+import type { Comment, EventView, Focus, Post } from "@/lib/types";
 import { ActionMenu, Avatar, Button, IconButton, Modal, PEN, Quiet, Scribble, Sketch, useToast } from "./ui";
 
 type Act = (body: { type: string } & Record<string, unknown>) => Promise<EventView>;
@@ -63,8 +63,8 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
 
   const person = (id: string) =>
     id === "organizer"
-      ? { name: view.organizerName, avatar: undefined }
-      : view.participants.find((p) => p.id === id) ?? { name: "Someone who left", avatar: undefined };
+      ? { name: view.organizerName, avatar: undefined, avatarFocus: undefined }
+      : view.participants.find((p) => p.id === id) ?? { name: "Someone who left", avatar: undefined, avatarFocus: undefined };
 
   async function post() {
     if (!ready) return;
@@ -166,7 +166,7 @@ function PostCard({
   post: Post;
   me: string;
   isHost: boolean;
-  person: (id: string) => { name: string; avatar?: string };
+  person: (id: string) => { name: string; avatar?: string; avatarFocus?: Focus };
   act: Act;
 }) {
   const toast = useToast();
@@ -195,7 +195,7 @@ function PostCard({
   return (
     <Sketch as="article" className="post">
       <div className="post-head">
-        <Avatar name={author.name} src={author.avatar} size={34} />
+        <Avatar name={author.name} src={author.avatar} focus={author.avatarFocus} size={34} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <b>{author.name}</b>
           <div className="small muted">
@@ -296,7 +296,7 @@ function Reply({
   comment: Comment;
   me: string;
   isHost: boolean;
-  person: (id: string) => { name: string; avatar?: string };
+  person: (id: string) => { name: string; avatar?: string; avatarFocus?: Focus };
   busy: boolean;
   run: (body: { type: string } & Record<string, unknown>) => Promise<boolean>;
 }) {
@@ -306,7 +306,7 @@ function Reply({
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <div className="comment">
-      <Avatar name={who.name} src={who.avatar} size={26} />
+      <Avatar name={who.name} src={who.avatar} focus={who.avatarFocus} size={26} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <span className="who">{who.name}</span>
         <span className="muted small">

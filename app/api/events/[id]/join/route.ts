@@ -1,11 +1,11 @@
 import { StorageError, withEvent } from "@/lib/db";
-import { InputError, email, fail, hostInbox, image, keyCookie, notify, text } from "@/lib/server";
+import { InputError, email, fail, focus, hostInbox, image, keyCookie, notify, text } from "@/lib/server";
 
 type Result = { key: string; returning?: boolean } | { error: string; status: number };
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  let body: { name?: string; email?: string; avatar?: string; signIn?: boolean };
+  let body: { name?: string; email?: string; avatar?: string; avatarFocus?: unknown; signIn?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -40,7 +40,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       p.claimed = true;
       p.joinedAt = Date.now();
       p.name = name;
-      if (avatar) p.avatar = avatar;
+      if (avatar) {
+        p.avatar = avatar;
+        p.avatarFocus = focus(body.avatarFocus);
+      }
       if (p.id !== ev.organizer.participantId) notify(ev, hostInbox(ev), "join", `${name} joined the exchange.`);
       return { key: p.token };
     });

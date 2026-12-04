@@ -5,6 +5,8 @@ export type Participant = {
   name: string;
   email: string;
   avatar?: string;
+  /** Which part of the profile photo shows in the circle (dragged in the photo picker). */
+  avatarFocus?: Focus;
   /** Private link key for this person. */
   token: string;
   /** True once the person has opened the invite and made their profile. */
@@ -74,6 +76,7 @@ export type PersonView = {
   id: string;
   name: string;
   avatar?: string;
+  avatarFocus?: Focus;
   joined: boolean;
   isOrganizer: boolean;
   // Host-only fields
@@ -99,10 +102,11 @@ export type EventView = {
     name: string;
     email: string;
     avatar?: string;
+    avatarFocus?: Focus;
     revealed: boolean;
   };
   participants: PersonView[];
-  match: { id: string; name: string; avatar?: string } | null;
+  match: { id: string; name: string; avatar?: string; avatarFocus?: Focus } | null;
   wishes: WishItem[];
   posts: Post[];
   notices: Notice[];

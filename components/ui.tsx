@@ -846,7 +846,7 @@ export function Sketch({
 
 const tints = ["#fde4de", "#f8eedb", "#e7f0e5", "#ede8f5", "#fbe8ee", "#e5eef4"];
 
-export function Avatar({ name, src, size = 36 }: { name: string; src?: string; size?: number }) {
+export function Avatar({ name, src, focus, size = 36 }: { name: string; src?: string; focus?: Focus; size?: number }) {
   const initials = name
     .trim()
     .split(/\s+/)
@@ -858,7 +858,7 @@ export function Avatar({ name, src, size = 36 }: { name: string; src?: string; s
     <span className="avatar" style={{ width: size, height: size }}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" />
+        <img src={src} alt="" style={focusStyle(focus)} />
       ) : (
         <span className="initials" style={{ background: tint, fontSize: size * 0.4 }}>
           {initials || "?"}

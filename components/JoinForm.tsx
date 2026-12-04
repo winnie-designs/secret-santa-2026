@@ -4,7 +4,7 @@ import { useState } from "react";
 import { focusStyle } from "@/lib/picture";
 import { api, isHomeScreenApp } from "@/lib/client";
 import { longDate, money } from "@/lib/format";
-import type { PublicEvent } from "@/lib/types";
+import type { Focus, PublicEvent } from "@/lib/types";
 import { Button, Field, ImagePicker, Lights, Quiet, Sketch, useToast } from "./ui";
 
 export function JoinForm({
@@ -22,6 +22,7 @@ export function JoinForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [avatar, setAvatar] = useState<string | undefined>();
+  const [avatarFocus, setAvatarFocus] = useState<Focus | undefined>();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // "join" makes a profile; "signIn" is for someone who already joined, on another device say.
@@ -39,7 +40,7 @@ export function JoinForm({
     setBusy(true);
     try {
       const r = await api<{ key: string; returning?: boolean }>(`/api/events/${pub.id}/join`, {
-        body: signingIn ? { email, signIn: true } : { name, email, avatar },
+        body: signingIn ? { email, signIn: true } : { name, email, avatar, avatarFocus },
       });
       if (r.returning) toast(signingIn ? "Welcome back." : "You’d already joined, so we signed you back in.");
       await onJoined(r.key);
@@ -99,7 +100,17 @@ export function JoinForm({
             </div>
             {!signingIn && (
               <>
-                <ImagePicker value={avatar} onChange={setAvatar} round height={112} label="Add a photo" max={500} />
+                <ImagePicker
+                  value={avatar}
+                  onChange={setAvatar}
+                  round
+                  height={112}
+                  label="Add a photo"
+                  max={500}
+                  focus={avatarFocus}
+                  onFocusChange={setAvatarFocus}
+                  zoomable={false}
+                />
                 <Field label="Your name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoComplete="name" />
               </>
             )}
