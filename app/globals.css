@@ -1387,11 +1387,25 @@ textarea.input {
   z-index: 40;
   width: min(360px, calc(100vw - 32px));
   max-height: 420px;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   padding: 16px 8px 8px;
   background: var(--paper);
   border-radius: 18px;
   animation: rise 0.18s ease;
+}
+.popover-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 12px;
+}
+/* Phones: tall enough to use the screen, but always ending above the dock. */
+@media (max-width: 900px) {
+  .popover {
+    max-height: calc(100svh - 270px - env(safe-area-inset-bottom));
+  }
 }
 .popover h3 {
   padding: 0 12px 8px;

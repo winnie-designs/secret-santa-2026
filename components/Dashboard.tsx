@@ -532,9 +532,14 @@ function Notifications({ view, act }: { view: EventView; act: Act }) {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
+    // Phones: the page behind holds still while the list is open, so only the list scrolls.
+    const root = document.documentElement;
+    const lock = window.matchMedia("(max-width: 900px)").matches;
+    if (lock) root.style.overflow = "hidden";
     return () => {
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
+      if (lock) root.style.overflow = "";
     };
   }, [open]);
 
@@ -558,21 +563,24 @@ function Notifications({ view, act }: { view: EventView; act: Act }) {
         <div className="popover" role="dialog" aria-label="Notifications">
           <Scribble radius={18} stroke="var(--ink)" />
           <h3>Notifications</h3>
-          {list.length === 0 ? (
-            <p className="muted small" style={{ padding: "4px 12px 12px" }}>
-              Nothing yet. You’ll hear here when your match adds to their wishlist or someone posts on the board.
-            </p>
-          ) : (
-            list.map((n) => (
-              <div key={n.id} className={`notice ${n.read ? "" : "unread"}`}>
-                <span className={`pip ${n.read ? "" : "on"}`} />
-                <div>
-                  <div>{n.text}</div>
-                  <div className="small muted">{timeAgo(n.createdAt)}</div>
+          {/* Only the list scrolls, so the outline and title stay put. */}
+          <div className="popover-list">
+            {list.length === 0 ? (
+              <p className="muted small" style={{ padding: "4px 12px 12px" }}>
+                Nothing yet. You’ll hear here when your match adds to their wishlist or someone posts on the board.
+              </p>
+            ) : (
+              list.map((n) => (
+                <div key={n.id} className={`notice ${n.read ? "" : "unread"}`}>
+                  <span className={`pip ${n.read ? "" : "on"}`} />
+                  <div>
+                    <div>{n.text}</div>
+                    <div className="small muted">{timeAgo(n.createdAt)}</div>
+                  </div>
                 </div>
-              </div>
-            ))
-          )}
+              ))
+            )}
+          </div>
         </div>
       )}
     </div>
