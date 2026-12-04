@@ -1168,7 +1168,8 @@ textarea.input {
   justify-content: flex-end;
   align-items: center;
   gap: 6px;
-  padding: 0 10px 10px;
+  /* "Post" sits as far from the right edge as from the bottom. */
+  padding: 0 16px 10px 10px;
 }
 .posts {
   display: grid;

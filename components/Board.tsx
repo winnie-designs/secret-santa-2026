@@ -5,7 +5,7 @@ import { timeAgo } from "@/lib/format";
 import { shrinkImage } from "@/lib/image";
 import { Icon } from "./Icon";
 import type { EventView, Post } from "@/lib/types";
-import { ActionMenu, Avatar, Button, IconButton, Modal, Quiet, Scribble, Sketch, useToast } from "./ui";
+import { ActionMenu, Avatar, Button, IconButton, Modal, PEN, Quiet, Scribble, Sketch, useToast } from "./ui";
 
 type Act = (body: { type: string } & Record<string, unknown>) => Promise<EventView>;
 
@@ -269,7 +269,7 @@ function PostCard({
       >
         <span className="field-control" style={{ flex: 1 }}>
           <input className="input" style={{ fontSize: 14, padding: "6px 2px 8px" }} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Write a reply…" aria-label="Write a reply" />
-          <Scribble shape="line" stroke="var(--faint)" roughness={1} single />
+          <Scribble shape="line" stroke="var(--faint)" roughness={1} single width={PEN * 0.5} />
         </span>
         <IconButton icon="image" redHover label={replyPhoto.photo ? "Change photo" : "Add a photo"} size={18} onClick={replyPhoto.pick} />
         {replyPhoto.fileInput}
