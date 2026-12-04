@@ -793,13 +793,20 @@ export function Modal({
   children: React.ReactNode;
 }) {
   const sheet = useRef<HTMLDivElement>(null);
+  // The latest onClose, kept in a ref: callers pass a new function on every render (the dashboard
+  // refreshes every few seconds), and that must not count as the popup opening again.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
+  // Only when the popup opens: listen for Escape, lock the page's scroll, and put the cursor in the first box.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       // With a popup on top of another, only the top one closes.
       const overlays = document.querySelectorAll(".overlay");
-      if (overlays[overlays.length - 1] === sheet.current?.parentElement) onClose();
+      if (overlays[overlays.length - 1] === sheet.current?.parentElement) closeRef.current();
     };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -812,7 +819,7 @@ export function Modal({
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [open, onClose, wide]);
+  }, [open, wide]);
 
   if (!open) return null;
   return (
