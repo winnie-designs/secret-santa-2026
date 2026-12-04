@@ -103,7 +103,7 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
           />
           {photo && <PhotoPreview src={photo} onRemove={() => setPhoto(null)} />}
           <div className="composer-actions">
-            <IconButton icon="image" label={photo ? "Change photo" : "Add a photo"} onClick={pick} />
+            <IconButton icon="image" redHover label={photo ? "Change photo" : "Add a photo"} onClick={pick} />
             {fileInput}
             <Quiet className="red-hover" onClick={post} disabled={busy || !ready}>
               {busy ? "Posting…" : "Post"}
@@ -271,7 +271,7 @@ function PostCard({
           <input className="input" style={{ fontSize: 14, padding: "6px 2px 8px" }} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Write a reply…" aria-label="Write a reply" />
           <Scribble shape="line" stroke="var(--faint)" roughness={1} single />
         </span>
-        <IconButton icon="image" label={replyPhoto.photo ? "Change photo" : "Add a photo"} size={18} onClick={replyPhoto.pick} />
+        <IconButton icon="image" redHover label={replyPhoto.photo ? "Change photo" : "Add a photo"} size={18} onClick={replyPhoto.pick} />
         {replyPhoto.fileInput}
         <Quiet type="submit" className="red-hover" disabled={busy || !replyReady}>
           Reply
@@ -318,7 +318,7 @@ function EditPost({
       />
       {photo && <PhotoPreview src={photo} onRemove={() => setPhoto(null)} />}
       <div className="composer-actions">
-        <IconButton icon="image" label={photo ? "Change photo" : "Add a photo"} onClick={pick} />
+        <IconButton icon="image" redHover label={photo ? "Change photo" : "Add a photo"} onClick={pick} />
         {fileInput}
         <Quiet onClick={onCancel}>Cancel</Quiet>
         <Button size="sm" onClick={save} disabled={busy || !ready}>

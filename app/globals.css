@@ -217,6 +217,10 @@ button:disabled > .scribble > .loop-path {
 .red-hover:not(:disabled):hover {
   color: var(--red-ink);
 }
+/* The photo icons have no pen mark, so keyboard focus turns them red too. */
+.icon-btn.red-hover:focus-visible {
+  color: var(--red-ink);
+}
 .quiet:disabled {
   opacity: 0.4;
   cursor: not-allowed;
