@@ -1271,6 +1271,7 @@ textarea.input {
 /* In the small-screen pop-up: the box holds just the writing (and photo); the photo icon and
    Post sit underneath it, lined up with its right edge. */
 .composer-popup .composer-box textarea.input {
+  min-height: 104px;
   padding: 11px 14px 12px;
   line-height: 1.3;
 }
@@ -1280,6 +1281,10 @@ textarea.input {
 .overlay.overlay-center {
   place-items: center;
   padding: 16px 8px;
+}
+.overlay.overlay-center .sheet {
+  padding-left: 18px;
+  padding-right: 18px;
 }
 /* Its title stays on one line, shrinking a little on narrow phones. */
 .overlay.overlay-center .sheet > h2 {
