@@ -1089,7 +1089,7 @@ export function ImagePicker({
         <div className="row" style={{ justifyContent: round ? "center" : "flex-start", gap: 14, flexWrap: "wrap" }}>
           {movable && (
             <span className="small muted">
-              {zoomable ? "Drag the picture to choose what shows, and zoom in to fit it." : "Drag the picture to choose what shows."}
+              {zoomable ? "Drag the picture to choose what shows, and zoom in to fit it." : "Drag the picture to adjust"}
             </span>
           )}
           <Quiet onClick={() => input.current?.click()}>Change</Quiet>
