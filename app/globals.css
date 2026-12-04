@@ -882,7 +882,9 @@ textarea.input {
   /* On small screens the guest list becomes rows of four faces ("See more" adds rows). */
   .guests .guest-stack {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* Each face gets at most 84px, so on wider screens they stay grouped instead of spreading out. */
+    grid-template-columns: repeat(4, minmax(0, 84px));
+    justify-content: start;
     gap: 10px 6px;
     padding: 4px 0;
   }
