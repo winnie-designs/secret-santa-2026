@@ -826,9 +826,9 @@ textarea.input {
     align-self: stretch;
     white-space: nowrap;
   }
+  /* No friends at the top on phones. */
   .hero .friends {
-    order: 1;
-    align-self: center;
+    display: none;
   }
   .hero .sleigh-countdown {
     order: 2;
