@@ -1280,7 +1280,8 @@ textarea.input {
 }
 .overlay.overlay-center {
   place-items: center;
-  padding: 16px 8px;
+  /* Same side gap as the page itself, so the pop-up lines up with the cards behind it. */
+  padding: 16px;
 }
 .overlay.overlay-center .sheet {
   padding-left: 18px;
