@@ -258,7 +258,7 @@ function GuestList({
           const count = view.wishes.filter((w) => w.ownerId === p.id).length;
           const isMe = p.id === view.me.participantId;
           return (
-            <button key={p.id} type="button" className="guest" onClick={() => onPick(p.id)}>
+            <button key={p.id} type="button" className={`guest ${p.joined ? "" : "guest-pending"}`} onClick={() => onPick(p.id)}>
               <Avatar name={p.name} src={p.avatar} focus={p.avatarFocus} size={36} />
               <span style={{ minWidth: 0 }}>
                 <span className="guest-name">
@@ -272,6 +272,7 @@ function GuestList({
                 <span className="guest-meta" style={{ display: "block" }}>
                   {p.joined ? `${count} ${count === 1 ? "wish" : "wishes"}` : "Invited"}
                 </span>
+                {!p.joined && <span className="guest-pending-note">not joined yet</span>}
               </span>
             </button>
           );

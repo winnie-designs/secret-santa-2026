@@ -1007,6 +1007,24 @@ textarea.input {
   .guests .guest .guest-meta {
     display: none !important;
   }
+  /* Guests who haven't joined: a faded face, muted name and a small note, so they stand apart at a glance. */
+  .guests .guest-pending .avatar {
+    opacity: 0.45;
+  }
+  .guests .guest-pending .guest-name {
+    color: var(--muted);
+  }
+  .guests .guest-pending-note {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 1.2;
+    color: var(--muted);
+  }
+}
+/* The note only shows on small screens; wider screens already say "Invited". */
+.guest-pending-note {
+  display: none;
 }
 /* "Add a guest" under the guest list. */
 .guest-actions {
