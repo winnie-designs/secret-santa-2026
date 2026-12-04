@@ -1,16 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { timeAgo } from "@/lib/format";
+import { shrinkImage } from "@/lib/image";
+import { Icon } from "./Icon";
 import type { EventView, Post } from "@/lib/types";
-import { Avatar, Button, Quiet, Scribble, Sketch, TextArea, useToast } from "./ui";
+import { Avatar, Button, IconButton, Quiet, Scribble, Sketch, TextArea, useToast } from "./ui";
 
 type Act = (body: { type: string } & Record<string, unknown>) => Promise<EventView>;
 
 export function Board({ view, act }: { view: EventView; act: Act }) {
   const toast = useToast();
   const [draft, setDraft] = useState("");
+  const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const ready = !!draft.trim() || !!photo;
+
+  async function choosePhoto(file: File | undefined) {
+    if (!file) return;
+    try {
+      // Shrunk in the browser so the post stays light for everyone loading the board.
+      setPhoto(await shrinkImage(file, 1000, 0.8));
+    } catch (e) {
+      toast((e as Error).message);
+    }
+  }
   const me = view.me.participantId ?? "organizer";
 
   const person = (id: string) =>
@@ -19,11 +34,12 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
       : view.participants.find((p) => p.id === id) ?? { name: "Someone who left", avatar: undefined };
 
   async function post() {
-    if (!draft.trim()) return;
+    if (!ready) return;
     setBusy(true);
     try {
-      await act({ type: "post.add", text: draft });
+      await act({ type: "post.add", text: draft, image: photo });
       setDraft("");
+      setPhoto(null);
     } catch (e) {
       toast((e as Error).message);
     }
@@ -52,9 +68,31 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) post();
           }}
         />
-        <div className="row" style={{ justifyContent: "flex-end" }}>
-          <Button size="sm" icon="chat" onClick={post} disabled={busy || !draft.trim()}>
-            Post
+        {photo && (
+          <div className="composer-photo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo} alt="The photo you're adding" />
+            <span className="composer-photo-remove">
+              <IconButton icon="x" label="Remove photo" size={16} onClick={() => setPhoto(null)} />
+            </span>
+          </div>
+        )}
+        <div className="row" style={{ justifyContent: "space-between" }}>
+          <Quiet icon="image" onClick={() => fileInput.current?.click()}>
+            {photo ? "Change photo" : "Add a photo"}
+          </Quiet>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              void choosePhoto(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <Button size="sm" icon="chat" onClick={post} disabled={busy || !ready}>
+            {busy ? "Posting…" : "Post"}
           </Button>
         </div>
       </div>
@@ -114,7 +152,11 @@ function PostCard({
           </Quiet>
         )}
       </div>
-      <p className="post-text">{post.text}</p>
+      {post.text && <p className="post-text">{post.text}</p>}
+      {post.image && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={post.image} alt={`Photo from ${author.name}`} className="post-photo" loading="lazy" />
+      )}
 
       {post.comments.length > 0 && (
         <div className="comments">

@@ -162,10 +162,13 @@ function run(ev: EventRecord, auth: Auth, b: Body) {
       return;
     }
     case "post.add": {
-      const t = text(b.text, 1500, { required: "Write something first." })!;
-      ev.posts.push({ id: uid(), authorId: actor, text: t, createdAt: Date.now(), comments: [] });
+      // A post needs words, a photo, or both.
+      const pic = image(b.image);
+      const t = text(b.text, 1500, pic ? {} : { required: "Write something or add a photo first." }) ?? "";
+      ev.posts.push({ id: uid(), authorId: actor, text: t, ...(pic ? { image: pic } : {}), createdAt: Date.now(), comments: [] });
       const who = nameOf(ev, actor);
-      for (const to of audience(ev)) if (to !== actor) notify(ev, to, "post", `${who} posted on the board.`);
+      const what = pic ? (t ? "posted a photo" : "shared a photo") : "posted";
+      for (const to of audience(ev)) if (to !== actor) notify(ev, to, "post", `${who} ${what} on the board.`);
       return;
     }
     case "comment.add": {
