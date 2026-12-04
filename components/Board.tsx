@@ -106,7 +106,7 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
           <div className="composer-actions">
             <IconButton icon="image" label={photo ? "Change photo" : "Add a photo"} onClick={pick} />
             {fileInput}
-            <Button size="sm" icon="chat" onClick={post} disabled={busy || !ready}>
+            <Button size="sm" icon="chat" className="red-hover" onClick={post} disabled={busy || !ready}>
               {busy ? "Posting…" : "Post"}
             </Button>
           </div>
@@ -246,7 +246,7 @@ function PostCard({
         </span>
         <IconButton icon="image" label={replyPhoto.photo ? "Change photo" : "Add a photo"} size={18} onClick={replyPhoto.pick} />
         {replyPhoto.fileInput}
-        <Quiet type="submit" disabled={busy || !replyReady}>
+        <Quiet type="submit" className="red-hover" disabled={busy || !replyReady}>
           Reply
         </Quiet>
       </form>

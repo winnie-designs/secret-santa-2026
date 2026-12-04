@@ -760,9 +760,14 @@ export function ActionMenu({
                 it.onSelect();
               }}
             >
-              <Loop pad={[-6, -5]} />
               <span>{it.label}</span>
-              {it.icon && <Icon name={it.icon} size={17} />}
+              {/* Only the icon gets circled, like the back button. */}
+              {it.icon && (
+                <span className="loop-target">
+                  <Icon name={it.icon} size={17} />
+                  <Loop pad={[-2, -2]} light stroke={it.danger ? "var(--red-ink)" : undefined} />
+                </span>
+              )}
             </button>
           ))}
         </div>

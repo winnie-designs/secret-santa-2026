@@ -213,6 +213,13 @@ button:disabled > .scribble > .loop-path {
 .quiet.danger:hover {
   color: var(--red-ink);
 }
+/* Post and Reply: the words (and Post's pen outline) turn red on hover. */
+.red-hover:not(:disabled):hover {
+  color: var(--red-ink);
+}
+.btn.red-hover:not(:disabled):hover > .scribble path {
+  stroke: var(--red-ink) !important;
+}
 .quiet:disabled {
   opacity: 0.4;
   cursor: not-allowed;
