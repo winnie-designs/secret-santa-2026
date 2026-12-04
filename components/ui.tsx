@@ -705,6 +705,72 @@ export function Dropdown<T extends string>({
   );
 }
 
+/** A "…" button that opens a small outlined menu of actions (edit, delete). */
+export function ActionMenu({
+  label,
+  items,
+}: {
+  label: string;
+  items: { label: string; icon?: string; danger?: boolean; onSelect: () => void }[];
+}) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    list.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus({ preventScroll: true });
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+
+  function close() {
+    setOpen(false);
+    wrap.current?.querySelector<HTMLElement>(".icon-btn")?.focus();
+  }
+
+  function onKey(e: React.KeyboardEvent) {
+    if (!open) return;
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      close();
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const all = Array.from(list.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? []);
+      const at = all.indexOf(document.activeElement as HTMLElement);
+      all[(at + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length]?.focus();
+    }
+  }
+
+  return (
+    <div className="dropdown" ref={wrap} onKeyDown={onKey}>
+      <IconButton icon="dots" label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} />
+      {open && (
+        <div className="dropdown-menu action-menu" role="menu" aria-label={label} ref={list}>
+          <Scribble radius={16} />
+          {items.map((it) => (
+            <button
+              key={it.label}
+              type="button"
+              role="menuitem"
+              className={`dropdown-option ${it.danger ? "danger" : ""}`}
+              onClick={() => {
+                setOpen(false);
+                it.onSelect();
+              }}
+            >
+              <Loop pad={[-6, -5]} />
+              <span>{it.label}</span>
+              {it.icon && <Icon name={it.icon} size={17} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Check({
   checked,
   onChange,

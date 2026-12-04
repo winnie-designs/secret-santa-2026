@@ -1112,6 +1112,16 @@ textarea.input {
 .composer-box .composer-photo {
   margin: 4px 14px 6px;
 }
+.post-edit {
+  margin-top: 4px;
+}
+/* The "…" menu on a post: a short list, Delete in red. */
+.action-menu {
+  min-width: 150px;
+}
+.dropdown-option.danger {
+  color: var(--red-ink);
+}
 .composer-actions {
   display: flex;
   justify-content: flex-end;

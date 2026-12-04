@@ -99,6 +99,13 @@ const paths: Record<string, React.ReactNode> = {
       <path d="M14.4 14.4v1.8M17.4 14.3l1.6.1M14.5 18.9h1.7M18.9 17.4v1.6M16.8 16.8h.2" />
     </>
   ),
+  dots: (
+    <>
+      <circle cx="5.6" cy="12.2" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="11.9" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="18.4" cy="12.1" r="1.5" fill="currentColor" stroke="none" />
+    </>
+  ),
   arrow: <path d="M4.8 12.2c4.6-.2 9.2-.2 13.8 0M13.6 7.2c1.7 1.7 3.3 3.3 5 5-1.6 1.6-3.2 3.2-4.9 4.9" />,
   back: <path d="M19.2 12.2c-4.6-.2-9.2-.2-13.8 0M10.4 7.2c-1.7 1.7-3.3 3.3-5 5 1.6 1.6 3.2 3.2 4.9 4.9" />,
   caret: <path d="M7 10c1.7 1.6 3.4 3.3 5 5 1.7-1.7 3.4-3.4 5-5" />,

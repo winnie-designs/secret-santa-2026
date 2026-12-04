@@ -5,7 +5,7 @@ import { timeAgo } from "@/lib/format";
 import { shrinkImage } from "@/lib/image";
 import { Icon } from "./Icon";
 import type { EventView, Post } from "@/lib/types";
-import { Avatar, Button, IconButton, Quiet, Scribble, Sketch, useToast } from "./ui";
+import { ActionMenu, Avatar, Button, IconButton, Quiet, Scribble, Sketch, useToast } from "./ui";
 
 type Act = (body: { type: string } & Record<string, unknown>) => Promise<EventView>;
 
@@ -13,9 +13,9 @@ type Act = (body: { type: string } & Record<string, unknown>) => Promise<EventVi
  * Picking one photo to attach (to a post or a reply): shrunk in the browser so it stays light
  * for everyone loading the board. Returns the photo, a way to open the file picker, and the hidden input.
  */
-function useAttachPhoto() {
+function useAttachPhoto(start: string | null = null) {
   const toast = useToast();
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<string | null>(start);
   const input = useRef<HTMLInputElement>(null);
   const fileInput = (
     <input
@@ -143,6 +143,8 @@ function PostCard({
   const replyPhoto = useAttachPhoto();
   const replyReady = !!reply.trim() || !!replyPhoto.photo;
   const author = person(post.authorId);
+  const mine = post.authorId === me;
+  const [editing, setEditing] = useState(false);
 
   async function run(body: { type: string } & Record<string, unknown>) {
     setBusy(true);
@@ -163,18 +165,36 @@ function PostCard({
         <Avatar name={author.name} src={author.avatar} size={34} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <b>{author.name}</b>
-          <div className="small muted">{timeAgo(post.createdAt)}</div>
+          <div className="small muted">
+            {timeAgo(post.createdAt)}
+            {post.editedAt && " · edited"}
+          </div>
         </div>
-        {(post.authorId === me || isHost) && (
-          <Quiet danger onClick={() => confirm("remove this post?") && run({ type: "post.delete", postId: post.id })}>
-            Remove
-          </Quiet>
+        {(mine || isHost) && (
+          <ActionMenu
+            label="Post options"
+            items={[
+              ...(mine ? [{ label: "Edit", icon: "edit", onSelect: () => setEditing(true) }] : []),
+              {
+                label: "Delete",
+                icon: "trash",
+                danger: true,
+                onSelect: () => confirm("delete this post?") && void run({ type: "post.delete", postId: post.id }),
+              },
+            ]}
+          />
         )}
       </div>
-      {post.text && <p className="post-text">{post.text}</p>}
-      {post.image && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={post.image} alt={`Photo from ${author.name}`} className="post-photo" loading="lazy" />
+      {editing ? (
+        <EditPost post={post} busy={busy} onCancel={() => setEditing(false)} onSave={async (body) => (await run(body)) && setEditing(false)} />
+      ) : (
+        <>
+          {post.text && <p className="post-text">{post.text}</p>}
+          {post.image && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={post.image} alt={`Photo from ${author.name}`} className="post-photo" loading="lazy" />
+          )}
+        </>
       )}
 
       {post.comments.length > 0 && (
@@ -231,5 +251,54 @@ function PostCard({
         </Quiet>
       </form>
     </Sketch>
+  );
+}
+
+/** Changing a post in place: the same box as writing one, with your words and photo filled in. */
+function EditPost({
+  post,
+  busy,
+  onCancel,
+  onSave,
+}: {
+  post: Post;
+  busy: boolean;
+  onCancel: () => void;
+  onSave: (body: { type: string } & Record<string, unknown>) => Promise<unknown>;
+}) {
+  const [text, setText] = useState(post.text);
+  const { photo, setPhoto, pick, fileInput } = useAttachPhoto(post.image ?? null);
+  const ready = !!text.trim() || !!photo;
+  const save = () => {
+    if (!ready || busy) return;
+    // Only send the photo when it changed: null takes it off, a new one replaces it.
+    const image = photo === (post.image ?? null) ? undefined : photo;
+    void onSave({ type: "post.edit", postId: post.id, text, image });
+  };
+  return (
+    <div className="field-control composer-box post-edit">
+      <textarea
+        className="input"
+        aria-label="Edit your post"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={3}
+        autoFocus
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save();
+          if (e.key === "Escape") onCancel();
+        }}
+      />
+      {photo && <PhotoPreview src={photo} onRemove={() => setPhoto(null)} />}
+      <div className="composer-actions">
+        <IconButton icon="image" label={photo ? "Change photo" : "Add a photo"} onClick={pick} />
+        {fileInput}
+        <Quiet onClick={onCancel}>Cancel</Quiet>
+        <Button size="sm" onClick={save} disabled={busy || !ready}>
+          {busy ? "Saving…" : "Save"}
+        </Button>
+      </div>
+      <Scribble radius={14} stroke="var(--ink)" roughness={1} />
+    </div>
   );
 }

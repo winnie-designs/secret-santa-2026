@@ -184,6 +184,19 @@ function run(ev: EventRecord, auth: Auth, b: Body) {
       for (const to of audience(ev)) if (to !== actor) notify(ev, to, "comment", message);
       return;
     }
+    case "post.edit": {
+      const post = ev.posts.find((p) => p.id === b.postId);
+      if (!post) throw new InputError("That post was removed.");
+      if (post.authorId !== actor) throw new InputError("You can only edit your own posts.");
+      // The photo: left out keeps it, null takes it off, a new picture replaces it.
+      const pic = b.image === undefined ? post.image : image(b.image);
+      const t = text(b.text, 1500, pic ? {} : { required: "Write something or add a photo first." }) ?? "";
+      post.text = t;
+      if (pic) post.image = pic;
+      else delete post.image;
+      post.editedAt = Date.now();
+      return;
+    }
     case "post.delete": {
       const post = ev.posts.find((p) => p.id === b.postId);
       if (!post) return;
