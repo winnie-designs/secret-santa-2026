@@ -998,6 +998,8 @@ textarea.input {
 .wishes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  /* Every row as tall as the tallest card, so the + has a full card's space even on a row of its own. */
+  grid-auto-rows: 1fr;
   gap: 20px;
 }
 .wish {
@@ -1870,10 +1872,12 @@ textarea.input {
 .btn-square svg:not(.scribble) {
   stroke-width: 2.2;
 }
-/* Wishlists: the + sits where the next wish card will go, level with the card pictures' middle. */
+/* Wishlists: the + sits where the next wish card will go, centred in that card's space. */
 .wish-add-slot {
   display: grid;
-  align-content: start;
-  justify-items: center;
-  padding-top: calc((100% - 16px) * 3 / 8 + 8px - 23px);
+  place-items: center;
+}
+.wish-add-slot .btn-square {
+  width: 64px;
+  height: 64px;
 }

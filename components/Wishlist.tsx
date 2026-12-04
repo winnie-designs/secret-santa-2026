@@ -167,7 +167,7 @@ export function Wishlist({
             {isMine && (
               <div className="wish-add-slot">
                 <Button variant="red" className="btn-square" aria-label="Add a wish" title="Add a wish" onClick={() => setEditing("new")}>
-                  <Icon name="plus" size={24} />
+                  <Icon name="plus" size={32} />
                 </Button>
               </div>
             )}
