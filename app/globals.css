@@ -2116,6 +2116,9 @@ textarea.input {
   .wishes {
     grid-auto-rows: auto;
   }
+  .wish-add-slot {
+    margin-top: 16px;
+  }
   .wish-add-slot .btn-square {
     width: 76px;
     height: 76px;
