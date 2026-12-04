@@ -82,11 +82,6 @@ export function Wishlist({
             <h2>{title}</h2>
             <p className="ink-2">{sub}</p>
           </div>
-          {isMine && (
-            <Button variant="red" className="btn-square" aria-label="Add a wish" title="Add a wish" onClick={() => setEditing("new")}>
-              <Icon name="plus" size={24} />
-            </Button>
-          )}
         </div>
 
         <div className="toolbar">
@@ -123,8 +118,8 @@ export function Wishlist({
             {isMine ? (
               <>
                 <p>Your wishlist is empty. Give your Santa a few ideas !</p>
-                <Button size="sm" icon="plus" onClick={() => setEditing("new")}>
-                  Add your first wish
+                <Button variant="red" onClick={() => setEditing("new")}>
+                  + Add your first wish
                 </Button>
               </>
             ) : (
@@ -168,6 +163,14 @@ export function Wishlist({
                 </div>
               </Sketch>
             ))}
+            {/* The next card's slot: where a new wish will go. */}
+            {isMine && (
+              <div className="wish-add-slot">
+                <Button variant="red" className="btn-square" aria-label="Add a wish" title="Add a wish" onClick={() => setEditing("new")}>
+                  <Icon name="plus" size={24} />
+                </Button>
+              </div>
+            )}
           </div>
         )}
 

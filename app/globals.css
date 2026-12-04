@@ -1860,3 +1860,10 @@ textarea.input {
 .btn-square svg:not(.scribble) {
   stroke-width: 2.2;
 }
+/* Wishlists: the + sits where the next wish card will go, level with the card pictures' middle. */
+.wish-add-slot {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  padding-top: calc((100% - 16px) * 3 / 8 + 8px - 23px);
+}
