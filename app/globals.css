@@ -872,6 +872,17 @@ textarea.input {
   /* The numbers sit fully below the sleigh, the tree and the lines under its date. */
   .sleigh-countdown .countdown {
     margin-top: 36px;
+    justify-content: center;
+    gap: clamp(8px, 4.2vw, 18px);
+    /* Digits all the same width, so the row doesn't shift every second. */
+    font-variant-numeric: tabular-nums;
+  }
+  /* As big as the row allows: it grows and shrinks with the screen so it never runs off the side. */
+  .sleigh-countdown .countdown b {
+    font-size: clamp(28px, 11.4vw, 52px);
+  }
+  .sleigh-countdown .countdown span {
+    font-size: clamp(12px, 3.7vw, 14px);
   }
 }
 
