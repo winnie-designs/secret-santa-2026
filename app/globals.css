@@ -1276,7 +1276,16 @@ textarea.input {
   line-height: 1.3;
 }
 .composer-popup > .composer-actions {
+  gap: 10px;
   padding: 0 6px 0 0;
+}
+/* A bigger "Post", with the photo icon drawn to the same height as its letters. */
+.composer-popup > .composer-actions .quiet {
+  font-size: 17px;
+}
+.composer-popup > .composer-actions .icon-btn svg {
+  width: 23px;
+  height: 23px;
 }
 .overlay.overlay-center {
   place-items: center;
