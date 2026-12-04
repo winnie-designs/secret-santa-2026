@@ -174,11 +174,14 @@ function run(ev: EventRecord, auth: Auth, b: Body) {
     case "comment.add": {
       const post = ev.posts.find((p) => p.id === b.postId);
       if (!post) throw new InputError("That post was removed.");
-      const t = text(b.text, 800, { required: "Write something first." })!;
-      post.comments.push({ id: uid(), authorId: actor, text: t, createdAt: Date.now() });
+      // A reply needs words, a photo, or both.
+      const pic = image(b.image);
+      const t = text(b.text, 800, pic ? {} : { required: "Write something or add a photo first." }) ?? "";
+      post.comments.push({ id: uid(), authorId: actor, text: t, ...(pic ? { image: pic } : {}), createdAt: Date.now() });
       const who = nameOf(ev, actor);
       const short = t.length > 60 ? `${t.slice(0, 57)}…` : t;
-      for (const to of audience(ev)) if (to !== actor) notify(ev, to, "comment", `${who} commented on the board: “${short}”`);
+      const message = t ? `${who} commented on the board: “${short}”${pic ? " (with a photo)" : ""}` : `${who} replied with a photo on the board.`;
+      for (const to of audience(ev)) if (to !== actor) notify(ev, to, "comment", message);
       return;
     }
     case "post.delete": {

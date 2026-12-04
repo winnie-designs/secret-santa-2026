@@ -9,23 +9,54 @@ import { Avatar, Button, IconButton, Quiet, Scribble, Sketch, TextArea, useToast
 
 type Act = (body: { type: string } & Record<string, unknown>) => Promise<EventView>;
 
+/**
+ * Picking one photo to attach (to a post or a reply): shrunk in the browser so it stays light
+ * for everyone loading the board. Returns the photo, a way to open the file picker, and the hidden input.
+ */
+function useAttachPhoto() {
+  const toast = useToast();
+  const [photo, setPhoto] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const fileInput = (
+    <input
+      ref={input}
+      type="file"
+      accept="image/*"
+      hidden
+      onChange={async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+        try {
+          setPhoto(await shrinkImage(file, 1000, 0.8));
+        } catch (err) {
+          toast((err as Error).message);
+        }
+      }}
+    />
+  );
+  return { photo, setPhoto, pick: () => input.current?.click(), fileInput };
+}
+
+/** The photo waiting to be posted, with an × to take it off. */
+function PhotoPreview({ src, onRemove, small }: { src: string; onRemove: () => void; small?: boolean }) {
+  return (
+    <div className={`composer-photo ${small ? "small" : ""}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="The photo you're adding" />
+      <span className="composer-photo-remove">
+        <IconButton icon="x" label="Remove photo" size={16} onClick={onRemove} />
+      </span>
+    </div>
+  );
+}
+
 export function Board({ view, act }: { view: EventView; act: Act }) {
   const toast = useToast();
   const [draft, setDraft] = useState("");
-  const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
+  const { photo, setPhoto, pick, fileInput } = useAttachPhoto();
   const ready = !!draft.trim() || !!photo;
-
-  async function choosePhoto(file: File | undefined) {
-    if (!file) return;
-    try {
-      // Shrunk in the browser so the post stays light for everyone loading the board.
-      setPhoto(await shrinkImage(file, 1000, 0.8));
-    } catch (e) {
-      toast((e as Error).message);
-    }
-  }
   const me = view.me.participantId ?? "organizer";
 
   const person = (id: string) =>
@@ -68,29 +99,12 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) post();
           }}
         />
-        {photo && (
-          <div className="composer-photo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo} alt="The photo you're adding" />
-            <span className="composer-photo-remove">
-              <IconButton icon="x" label="Remove photo" size={16} onClick={() => setPhoto(null)} />
-            </span>
-          </div>
-        )}
+        {photo && <PhotoPreview src={photo} onRemove={() => setPhoto(null)} />}
         <div className="row" style={{ justifyContent: "space-between" }}>
-          <Quiet icon="image" onClick={() => fileInput.current?.click()}>
+          <Quiet icon="image" onClick={pick}>
             {photo ? "Change photo" : "Add a photo"}
           </Quiet>
-          <input
-            ref={fileInput}
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={(e) => {
-              void choosePhoto(e.target.files?.[0]);
-              e.target.value = "";
-            }}
-          />
+          {fileInput}
           <Button size="sm" icon="chat" onClick={post} disabled={busy || !ready}>
             {busy ? "Posting…" : "Post"}
           </Button>
@@ -123,6 +137,8 @@ function PostCard({
   const toast = useToast();
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
+  const replyPhoto = useAttachPhoto();
+  const replyReady = !!reply.trim() || !!replyPhoto.photo;
   const author = person(post.authorId);
 
   async function run(body: { type: string } & Record<string, unknown>) {
@@ -168,7 +184,11 @@ function PostCard({
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <span className="who">{who.name}</span>
                   <span className="muted small">{timeAgo(c.createdAt)}</span>
-                  <div className="post-text">{c.text}</div>
+                  {c.text && <div className="post-text">{c.text}</div>}
+                  {c.image && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={c.image} alt={`Photo from ${who.name}`} className="post-photo comment-photo" loading="lazy" />
+                  )}
                 </div>
                 {(c.authorId === me || isHost) && (
                   <Quiet
@@ -185,19 +205,25 @@ function PostCard({
         </div>
       )}
 
+      {replyPhoto.photo && <PhotoPreview src={replyPhoto.photo} onRemove={() => replyPhoto.setPhoto(null)} small />}
       <form
         className="reply-row"
         onSubmit={async (e) => {
           e.preventDefault();
-          if (!reply.trim()) return;
-          if (await run({ type: "comment.add", postId: post.id, text: reply })) setReply("");
+          if (!replyReady) return;
+          if (await run({ type: "comment.add", postId: post.id, text: reply, image: replyPhoto.photo })) {
+            setReply("");
+            replyPhoto.setPhoto(null);
+          }
         }}
       >
         <span className="field-control" style={{ flex: 1 }}>
           <input className="input" style={{ fontSize: 14, padding: "6px 2px 8px" }} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Write a reply…" aria-label="Write a reply" />
           <Scribble shape="line" stroke="var(--faint)" roughness={1} single />
         </span>
-        <Quiet type="submit" disabled={busy || !reply.trim()}>
+        <IconButton icon="image" label={replyPhoto.photo ? "Change photo" : "Add a photo"} size={18} onClick={replyPhoto.pick} />
+        {replyPhoto.fileInput}
+        <Quiet type="submit" disabled={busy || !replyReady}>
           Reply
         </Quiet>
       </form>

@@ -1969,3 +1969,15 @@ textarea.input {
   margin-top: 10px;
   border-radius: 12px;
 }
+/* Replies: smaller photos than posts. */
+.comment-photo {
+  max-height: 260px;
+  margin-top: 6px;
+}
+.composer-photo.small {
+  margin-top: 10px;
+}
+.composer-photo.small img {
+  max-width: min(100%, 180px);
+  max-height: 140px;
+}

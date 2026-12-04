@@ -28,7 +28,7 @@ export type WishItem = {
   createdAt: number;
 };
 
-export type Comment = { id: string; authorId: string; text: string; createdAt: number };
+export type Comment = { id: string; authorId: string; text: string; image?: string; createdAt: number };
 export type Post = { id: string; authorId: string; text: string; image?: string; createdAt: number; comments: Comment[] };
 
 export type NoticeKind = "wish" | "post" | "comment" | "join" | "draw";
