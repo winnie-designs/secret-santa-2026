@@ -83,8 +83,7 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
     <section id="board">
       <div className="section-head">
         <div className="left">
-          <h2>Community board</h2>
-          <p className="ink-2">Status update? Roast column?</p>
+          <h2>Post an update</h2>
         </div>
       </div>
 
@@ -106,14 +105,20 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
           <div className="composer-actions">
             <IconButton icon="image" label={photo ? "Change photo" : "Add a photo"} onClick={pick} />
             {fileInput}
-            <Button size="sm" icon="chat" className="red-hover" onClick={post} disabled={busy || !ready}>
+            <Quiet className="red-hover" onClick={post} disabled={busy || !ready}>
               {busy ? "Posting…" : "Post"}
-            </Button>
+            </Quiet>
           </div>
           <Scribble radius={14} stroke="var(--ink)" roughness={1} />
         </div>
       </div>
 
+      <div className="section-head board-head">
+        <div className="left">
+          <h2>Community board</h2>
+          <p className="ink-2">Status report? Roast column?</p>
+        </div>
+      </div>
       <div className="posts">
         {posts.length === 0 && <p className="muted" style={{ textAlign: "center", padding: "12px 0" }}>No posts yet. Be the first to say hello.</p>}
         {posts.map((p) => (

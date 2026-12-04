@@ -175,7 +175,7 @@ export function Wishlist({
                     {(isMine || view.host) && (
                       <span className="row" style={{ gap: 0 }}>
                         {isMine && <IconButton icon="edit" label="Edit" size={17} onClick={() => setEditing(w)} />}
-                        <IconButton icon="trash" label="Remove" size={17} onClick={() => remove(w)} />
+                        <IconButton icon="trash" label="Remove" circle="var(--red-ink)" size={17} onClick={() => remove(w)} />
                       </span>
                     )}
                   </div>
@@ -273,7 +273,7 @@ function WishDetail({
           {canRemove && (
             <span className="row" style={{ gap: 0 }}>
               {canEdit && <IconButton icon="edit" label="Edit" size={18} onClick={onEdit} />}
-              <IconButton icon="trash" label="Remove" size={18} onClick={() => void onRemove()} />
+              <IconButton icon="trash" label="Remove" circle="var(--red-ink)" size={18} onClick={() => void onRemove()} />
             </span>
           )}
         </div>

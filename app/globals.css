@@ -213,12 +213,9 @@ button:disabled > .scribble > .loop-path {
 .quiet.danger:hover {
   color: var(--red-ink);
 }
-/* Post and Reply: the words (and Post's pen outline) turn red on hover. */
+/* Post and Reply: the words turn red on hover (the pen underlines them as usual). */
 .red-hover:not(:disabled):hover {
   color: var(--red-ink);
-}
-.btn.red-hover:not(:disabled):hover > .scribble path {
-  stroke: var(--red-ink) !important;
 }
 .quiet:disabled {
   opacity: 0.4;
@@ -1057,10 +1054,17 @@ textarea.input {
   height: 40px;
 }
 .wish-body {
-  padding: 14px 18px 16px;
-  display: grid;
+  padding: 14px 18px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 6px;
-  align-content: start;
+}
+/* The date and buttons sit on the bottom of every card, however much is written above them. */
+.wish-body > .wish-foot {
+  align-self: stretch;
+  margin-top: auto;
+  min-height: 40px;
 }
 .wish-title {
   font-weight: 700;
@@ -1111,6 +1115,10 @@ textarea.input {
   display: grid;
   align-items: stretch;
 }
+/* The post box keeps its black outline while you type (other boxes turn red). */
+.composer-box:focus-within > .scribble path {
+  stroke: var(--ink) !important;
+}
 .composer-box textarea.input {
   resize: none;
   min-height: 72px;
@@ -1139,7 +1147,10 @@ textarea.input {
 .posts {
   display: grid;
   gap: 18px;
-  margin-top: 22px;
+}
+/* "Community board" sits between the post box and the posts. */
+.board-head {
+  margin-top: 40px;
 }
 .post {
   position: relative;

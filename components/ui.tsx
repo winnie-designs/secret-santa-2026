@@ -533,11 +533,18 @@ export function IconButton({
   icon,
   label,
   size = 20,
+  circle,
   ...rest
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { icon: string; label: string; size?: number }) {
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  icon: string;
+  label: string;
+  size?: number;
+  /** Circle the icon in this colour on hover, instead of underlining it. */
+  circle?: string;
+}) {
   return (
     <button type="button" className="icon-btn" aria-label={label} title={label} {...rest}>
-      <Loop pad={[-1, -3]} light={icon === "x"} />
+      <Loop pad={[-1, -3]} light={icon === "x" || !!circle} stroke={circle} />
       <Icon name={icon} size={size} />
     </button>
   );
