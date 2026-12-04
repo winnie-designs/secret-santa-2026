@@ -2111,6 +2111,20 @@ textarea.input {
   width: 64px;
   height: 64px;
 }
+/* Phones: rows size to their own card, so the + sits just under the last wish instead of in a card-sized gap. */
+@media (max-width: 540px) {
+  .wishes {
+    grid-auto-rows: auto;
+  }
+  .wish-add-slot .btn-square {
+    width: 76px;
+    height: 76px;
+  }
+  .wish-add-slot .btn-square svg:not(.scribble) {
+    width: 38px;
+    height: 38px;
+  }
+}
 
 /*
  * The three friends: a two-frame flip, each head tilting one way then the other.
