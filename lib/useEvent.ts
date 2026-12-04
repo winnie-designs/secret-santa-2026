@@ -45,9 +45,17 @@ export function useEvent(id: string, opts: { poll?: boolean } = {}) {
 
   const load = useCallback(async () => {
     try {
-      const r = await api<{ view?: EventView; public?: PublicEvent; keyRejected?: boolean }>(`/api/events/${id}`, {
+      const r = await api<{ view?: EventView; key?: string; public?: PublicEvent; keyRejected?: boolean }>(`/api/events/${id}`, {
         key: joiningRef.current ? null : keyRef.current,
+        restore: !joiningRef.current && !keyRef.current,
       });
+      // Safari had forgotten this device's key; the server's cookie still had it.
+      if (r.key && !keyRef.current) {
+        setKey(id, r.key);
+        keyRef.current = r.key;
+        setKeyState(r.key);
+        showAddress(r.key);
+      }
       if (r.view) {
         setState({ status: "view", view: r.view });
         remember({ id, name: r.view.name, role: r.view.me.role });

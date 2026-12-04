@@ -32,12 +32,17 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(url: string, opts: { body?: unknown; key?: string | null; method?: string } = {}): Promise<T> {
+export async function api<T>(
+  url: string,
+  opts: { body?: unknown; key?: string | null; method?: string; restore?: boolean } = {},
+): Promise<T> {
   const res = await fetch(url, {
     method: opts.method ?? (opts.body === undefined ? "GET" : "POST"),
     headers: {
       ...(opts.body === undefined ? {} : { "content-type": "application/json" }),
       ...(opts.key ? { "x-santa-key": opts.key } : {}),
+      // No key here: ask the server for the lasting copy it keeps in a cookie.
+      ...(opts.restore ? { "x-santa-restore": "1" } : {}),
     },
     body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
     cache: "no-store",

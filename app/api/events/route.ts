@@ -1,6 +1,6 @@
 import { StorageError, createEvent } from "@/lib/db";
 import { makeDraw } from "@/lib/draw";
-import { InputError, day, email, fail, focus, image, money, newToken, text, uid } from "@/lib/server";
+import { InputError, day, email, fail, focus, image, keyCookie, money, newToken, text, uid } from "@/lib/server";
 import { ME, type CreatePayload, type EventRecord, type Participant } from "@/lib/types";
 
 export async function POST(req: Request) {
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     };
 
     await createEvent(ev);
-    return Response.json({ id: ev.id, key: ev.organizer.token });
+    return Response.json({ id: ev.id, key: ev.organizer.token }, { headers: { "set-cookie": keyCookie(req, ev.id, ev.organizer.token) } });
   } catch (e) {
     if (e instanceof InputError) return fail(e.message);
     if (e instanceof StorageError) return fail(e.message, 503);

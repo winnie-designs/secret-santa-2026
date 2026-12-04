@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { type Remembered, forget, rememberedEvents } from "@/lib/client";
+import { type Remembered, forget, getKey, remember, rememberedEvents, setKey } from "@/lib/client";
 import { Friends, Lights, LinkButton, Loop, Shine, Sketch } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 
@@ -11,14 +11,24 @@ export default function Home() {
 
   // Only list exchanges that still exist (and drop any that were deleted).
   useEffect(() => {
-    const remembered = rememberedEvents();
-    Promise.all(
+    (async () => {
+      // Add back any exchange Safari forgot but the server's cookie still remembers.
+      const saved = await fetch("/api/remembered", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : { exchanges: [] }))
+        .catch(() => ({ exchanges: [] }));
+      const known = new Set(rememberedEvents().map((e) => e.id));
+      for (const e of saved.exchanges as (Remembered & { key: string })[]) {
+        if (!getKey(e.id)) setKey(e.id, e.key);
+        if (!known.has(e.id)) remember({ id: e.id, name: e.name, role: e.role });
+      }
+      return rememberedEvents();
+    })().then((remembered) => Promise.all(
       remembered.map((e) =>
         fetch(`/api/events/${e.id}`, { cache: "no-store" })
           .then((r) => (r.ok ? e : (forget(e.id), null)))
           .catch(() => null),
       ),
-    ).then((list) => setMine(list.filter((e): e is Remembered => !!e)));
+    )).then((list) => setMine(list.filter((e): e is Remembered => !!e)));
   }, []);
 
   return (

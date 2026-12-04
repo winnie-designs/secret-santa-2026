@@ -1,5 +1,5 @@
 import { StorageError, withEvent } from "@/lib/db";
-import { InputError, email, fail, hostInbox, image, notify, text } from "@/lib/server";
+import { InputError, email, fail, hostInbox, image, keyCookie, notify, text } from "@/lib/server";
 
 type Result = { key: string; returning?: boolean } | { error: string; status: number };
 
@@ -46,7 +46,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     });
 
     if ("error" in result) return fail(result.error, result.status);
-    return Response.json(result);
+    return Response.json(result, { headers: { "set-cookie": keyCookie(req, id, result.key) } });
   } catch (e) {
     if (e instanceof InputError) return fail(e.message);
     if (e instanceof StorageError) return fail(e.message, 503);

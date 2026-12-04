@@ -179,3 +179,35 @@ export function fail(message: string, status = 400) {
 }
 
 export const tokenFrom = (req: Request) => req.headers.get("x-santa-key");
+
+/*
+ * Lasting sign-in. The browser keeps each key in localStorage, but Safari wipes that after about
+ * 7 days without a visit. A cookie set by the server (HttpOnly, so pages can't write it) isn't
+ * wiped, so the server keeps a copy there and hands the key back when the page asks to restore it.
+ */
+const COOKIE_PREFIX = "santa_";
+const YEAR = 60 * 60 * 24 * 365;
+
+/** Every exchange key this browser's cookies hold, by exchange id. */
+export function cookieKeys(req: Request): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const part of (req.headers.get("cookie") ?? "").split(";")) {
+    const eq = part.indexOf("=");
+    if (eq < 0) continue;
+    const name = part.slice(0, eq).trim();
+    if (name.startsWith(COOKIE_PREFIX)) out.set(name.slice(COOKIE_PREFIX.length), decodeURIComponent(part.slice(eq + 1).trim()));
+  }
+  return out;
+}
+
+export const cookieKey = (req: Request, id: string) => cookieKeys(req).get(id) ?? null;
+
+/** A Set-Cookie value that keeps (or, with null, forgets) this browser's key for one exchange. */
+export function keyCookie(req: Request, id: string, token: string | null) {
+  const secure = new URL(req.url).protocol === "https:" ? "; Secure" : "";
+  const value = token ? encodeURIComponent(token) : "";
+  return `${COOKIE_PREFIX}${id}=${value}; Path=/; Max-Age=${token ? YEAR : 0}; HttpOnly; SameSite=Lax${secure}`;
+}
+
+/** The page asks the server to restore a forgotten key from the cookie. */
+export const wantsRestore = (req: Request) => req.headers.get("x-santa-restore") === "1";
