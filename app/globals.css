@@ -788,6 +788,15 @@ textarea.input {
 .hero h1 em {
   font-style: normal;
 }
+/* The greeting breaks after "merry crisis," only on phones. */
+.greet-break {
+  display: none;
+}
+@media (max-width: 540px) {
+  .greet-break {
+    display: inline;
+  }
+}
 .hero .sub {
   margin-top: 6px;
   color: var(--ink-2);
@@ -1565,6 +1574,12 @@ textarea.input {
   gap: 12px;
   padding: 14px 14px 18px;
 }
+.event-card-pic {
+  position: relative;
+}
+.event-card-pic > .scribble {
+  display: none;
+}
 .event-card-img {
   position: relative;
   aspect-ratio: 4 / 3;
@@ -1616,6 +1631,9 @@ textarea.input {
   }
   .event-card > .scribble {
     display: none;
+  }
+  .event-card-pic > .scribble {
+    display: block;
   }
   .event-card .event-card-text {
     padding: 0;

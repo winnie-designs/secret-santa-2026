@@ -103,7 +103,7 @@ export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myK
           <div className="hero-main">
             <div className={pane("home")}>
               <h1 ref={greeting}>
-                merry crisis, <em>{firstName(view.me.name)}</em> <span className="sparkle">✨</span>
+                merry crisis,<br className="greet-break" /> <em>{firstName(view.me.name)}</em> <span className="sparkle">✨</span>
               </h1>
             </div>
             <div className={pane("countdown")}>
@@ -211,9 +211,13 @@ function EventCard({ view }: { view: EventView }) {
   return (
     <Sketch as="section" className="event-card" aria-label="The exchange">
       {view.image && (
-        <div className="event-card-img">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={view.image} alt="" style={focusStyle(f)} />
+        <div className="event-card-pic">
+          <div className="event-card-img">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={view.image} alt="" style={focusStyle(f)} />
+          </div>
+          {/* Phones only: the card's outline is gone there, so the picture gets its own. */}
+          <Scribble radius={14} stroke="var(--ink)" roughness={1} />
         </div>
       )}
       <div className="event-card-text">
