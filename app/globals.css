@@ -903,6 +903,19 @@ textarea.input {
   .guests .guest .guest-meta {
     display: none !important;
   }
+  /* Four faces, then "See more". */
+  .guests .guest-stack:not(.show-all) > .guest:nth-child(n + 5) {
+    display: none;
+  }
+}
+/* Wide screens list every guest, so there's nothing to see more of. */
+@media (min-width: 901px) {
+  .guest-actions .guest-more {
+    display: none;
+  }
+  .guest-actions.no-add:has(.guest-more:only-child) {
+    display: none;
+  }
 }
 /* "See more" and "Add a guest" under the guest list. */
 .guest-actions {

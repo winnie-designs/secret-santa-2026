@@ -166,6 +166,7 @@ function EventCard({ view }: { view: EventView }) {
 
 /* --- Guest list (left column) ------------------------------------- */
 
+/** Keep in step with the guest-stack rule in globals.css (nth-child(n + 5)). */
 const GUESTS_SHOWN = 4;
 
 function GuestList({
@@ -178,10 +179,10 @@ function GuestList({
   onAdd?: () => void;
 }) {
   const joined = view.participants.filter((p) => p.joined).length;
-  // The first four guests show; the rest wait behind "See more" so the card stays short.
+  // On phones and small screens the first four guests show and the rest wait behind "See more"
+  // (the CSS hides them); on wide screens everyone shows.
   const [showAll, setShowAll] = useState(false);
   const extra = view.participants.length - GUESTS_SHOWN;
-  const shown = showAll ? view.participants : view.participants.slice(0, GUESTS_SHOWN);
   return (
     <Sketch as="aside" className="guests" aria-label="Guest list">
       <div className="spread" style={{ padding: "0 8px 10px" }}>
@@ -190,8 +191,8 @@ function GuestList({
           {joined}/{view.participants.length} joined
         </span>
       </div>
-      <div className="stack guest-stack" style={{ gap: 2 }}>
-        {shown.map((p) => {
+      <div className={`stack guest-stack ${showAll ? "show-all" : ""}`} style={{ gap: 2 }}>
+        {view.participants.map((p) => {
           const count = view.wishes.filter((w) => w.ownerId === p.id).length;
           const isMe = p.id === view.me.participantId;
           return (
@@ -215,9 +216,9 @@ function GuestList({
         })}
       </div>
       {(extra > 0 || onAdd) && (
-        <div className="guest-actions">
+        <div className={`guest-actions ${onAdd ? "" : "no-add"}`}>
           {extra > 0 && (
-            <Quiet onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
+            <Quiet className="guest-more" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
               {showAll ? "See less" : "See more"}
             </Quiet>
           )}
