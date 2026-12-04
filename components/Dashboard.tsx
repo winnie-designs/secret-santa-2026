@@ -540,6 +540,7 @@ function Notifications({ view, act }: { view: EventView; act: Act }) {
     <div className={`bell-wrap ${unread > 0 && !open ? "ringing" : ""}`} ref={wrap}>
       <IconButton
         icon="bell"
+        redHover
         size={34}
         label={unread ? `Notifications, ${unread} new` : "Notifications"}
         aria-expanded={open}
