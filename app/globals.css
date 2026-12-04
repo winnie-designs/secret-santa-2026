@@ -883,7 +883,7 @@ textarea.input {
   }
   /* Fills the screen between the top bar and the dock exactly, so nothing scrolls. */
   .dash.tab-countdown {
-    padding-bottom: calc(70px + env(safe-area-inset-bottom));
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
   }
   .dash.tab-countdown .dash-grid {
     display: none;
@@ -895,7 +895,7 @@ textarea.input {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    min-height: calc(100svh - 218px - env(safe-area-inset-bottom));
+    min-height: calc(100svh - 230px - env(safe-area-inset-bottom));
     padding: 30px 0 90px;
   }
   .dash.tab-countdown .hero-main {
@@ -2237,10 +2237,10 @@ textarea.input {
     display: none;
   }
   .dash {
-    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
   }
   .toasts {
-    bottom: calc(84px + env(safe-area-inset-bottom));
+    bottom: calc(96px + env(safe-area-inset-bottom));
   }
   /* Pinned to the bottom edge, with a soft shadow along its top. */
   .dock {
@@ -2252,7 +2252,7 @@ textarea.input {
     z-index: 45;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding: 8px max(6px, calc((100vw - 520px) / 2)) calc(8px + env(safe-area-inset-bottom));
+    padding: 8px max(6px, calc((100vw - 520px) / 2)) calc(20px + env(safe-area-inset-bottom));
     background: var(--paper);
     box-shadow: 0 -2px 12px rgba(40, 30, 20, 0.08);
   }
@@ -2298,7 +2298,7 @@ textarea.input {
   .compose-fab {
     position: fixed;
     right: 16px;
-    bottom: calc(86px + env(safe-area-inset-bottom));
+    bottom: calc(98px + env(safe-area-inset-bottom));
     z-index: 44;
     display: block;
   }
@@ -2309,10 +2309,10 @@ textarea.input {
   }
   /* Room under the last post so the button never covers it. */
   .dash.tab-post {
-    padding-bottom: calc(170px + env(safe-area-inset-bottom));
+    padding-bottom: calc(182px + env(safe-area-inset-bottom));
   }
   /* Pop-up messages sit above the button. */
   .toasts {
-    bottom: calc(150px + env(safe-area-inset-bottom));
+    bottom: calc(162px + env(safe-area-inset-bottom));
   }
 }
