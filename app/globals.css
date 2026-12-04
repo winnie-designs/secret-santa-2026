@@ -2336,7 +2336,7 @@ textarea.input {
   .compose-fab {
     position: fixed;
     right: 16px;
-    bottom: calc(98px + env(safe-area-inset-bottom));
+    bottom: calc(114px + env(safe-area-inset-bottom));
     z-index: 44;
     display: block;
   }
@@ -2347,10 +2347,10 @@ textarea.input {
   }
   /* Room under the last post so the button never covers it. */
   .dash.tab-post {
-    padding-bottom: calc(182px + env(safe-area-inset-bottom));
+    padding-bottom: calc(198px + env(safe-area-inset-bottom));
   }
   /* Pop-up messages sit above the button. */
   .toasts {
-    bottom: calc(162px + env(safe-area-inset-bottom));
+    bottom: calc(178px + env(safe-area-inset-bottom));
   }
 }
