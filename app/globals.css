@@ -1881,3 +1881,32 @@ textarea.input {
   width: 64px;
   height: 64px;
 }
+
+/*
+ * The three friends: a two-frame flip, each head tilting one way then the other.
+ * The middle friend is a frame behind, so neighbours always lean in opposite directions.
+ */
+.friends-group {
+  display: inline-flex;
+  align-items: flex-end;
+  flex: none;
+}
+.friend {
+  display: block;
+  height: auto;
+  transform-origin: 50% 88%;
+  animation: friend-tilt 1.4s steps(1, end) infinite;
+}
+.friend:nth-child(2) {
+  animation-delay: -0.7s;
+}
+@keyframes friend-tilt {
+  0% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+  100% { transform: rotate(-2.5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .friend {
+    animation: none;
+  }
+}

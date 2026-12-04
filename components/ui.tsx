@@ -1049,7 +1049,20 @@ export function Lights({ className = "", style }: { className?: string; style?: 
   return <img src="/art/lights.webp" alt="" className={className} style={style} />;
 }
 
+/** The three friends, each its own picture so they can tilt their heads in turn (see .friend in globals.css). */
+const FRIENDS = [
+  { src: "/art/friend-1.png", width: 195 },
+  { src: "/art/friend-2.png", width: 149 },
+  { src: "/art/friend-3.png", width: 156 },
+];
 export function Friends({ className = "" }: { className?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/art/friends.png" alt="Three little friends in Santa hats and antlers" className={className} />;
+  const total = FRIENDS.reduce((sum, f) => sum + f.width, 0);
+  return (
+    <span className={`friends-group ${className}`} role="img" aria-label="Three little friends in Santa hats and antlers">
+      {FRIENDS.map((f) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={f.src} src={f.src} alt="" className="friend" style={{ width: `${(f.width / total) * 100}%` }} />
+      ))}
+    </span>
+  );
 }
