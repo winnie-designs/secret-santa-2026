@@ -109,7 +109,6 @@ export function JoinForm({
                   max={500}
                   focus={avatarFocus}
                   onFocusChange={setAvatarFocus}
-                  zoomable={false}
                 />
                 <Field label="Your name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoComplete="name" />
               </>

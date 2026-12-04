@@ -858,7 +858,9 @@ export function Avatar({ name, src, focus, size = 36 }: { name: string; src?: st
     <span className="avatar" style={{ width: size, height: size }}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" style={focusStyle(focus)} />
+        <span className="avatar-pic">
+          <img src={src} alt="" style={focusStyle(focus)} />
+        </span>
       ) : (
         <span className="initials" style={{ background: tint, fontSize: size * 0.4 }}>
           {initials || "?"}
@@ -1105,7 +1107,7 @@ export function ImagePicker({
       {value && (
         <div className="row" style={{ justifyContent: round ? "center" : "flex-start", gap: 14, flexWrap: "wrap" }}>
           {movable && (
-            <span className="small muted">
+            <span className="small muted" style={round ? { textAlign: "center" } : undefined}>
               {zoomable ? "Drag the picture to choose what shows, and zoom in to fit it." : "Drag the picture to adjust"}
             </span>
           )}
