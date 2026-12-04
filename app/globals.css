@@ -1711,6 +1711,16 @@ textarea.input {
 .details-cta {
   margin-top: 12px;
 }
+/*
+ * Red buttons under a line of text all sit 28px below it, like "Add to my wishlist" in Exchange details.
+ * Each margin tops up its container's own gap to 28px.
+ */
+.empty > .btn-red {
+  margin-top: 16px; /* + the list's 12px gap */
+}
+.reveal-inner > .btn-red {
+  margin-top: 10px; /* + the reveal's 18px gap */
+}
 
 /* Shine: short hand-drawn red lines that stretch and pull in by turns */
 .shine {
