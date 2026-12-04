@@ -1462,6 +1462,34 @@ textarea.input {
   flex-wrap: wrap;
   justify-content: flex-end;
 }
+.guest-admin-row.guest-admin-edit {
+  grid-template-columns: 1fr 1.3fr auto;
+}
+/* Phones: the buttons get their own line under the details (and the email its own line), so nothing is squeezed. */
+@media (max-width: 600px) {
+  .guest-admin-row {
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+    align-items: start;
+  }
+  .guest-admin-row > .guest-admin-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+  .guest-admin-email {
+    display: block;
+  }
+  .guest-admin-sep {
+    display: none;
+  }
+  .guest-admin-row.guest-admin-edit {
+    grid-template-columns: 1fr;
+  }
+  .guest-admin-edit > .guest-admin-actions {
+    grid-column: 1;
+    justify-content: flex-end;
+  }
+}
 .draw-list {
   display: grid;
   gap: 6px;

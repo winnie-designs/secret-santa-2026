@@ -304,7 +304,7 @@ function GuestRow({ p, view, act }: { p: PersonView; view: EventView; act: Act }
 
   if (editing)
     return (
-      <div className="guest-admin-row" style={{ gridTemplateColumns: "1fr 1.3fr auto" }}>
+      <div className="guest-admin-row guest-admin-edit">
         <Field aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} />
         <Field aria-label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
         <div className="guest-admin-actions">
@@ -331,7 +331,9 @@ function GuestRow({ p, view, act }: { p: PersonView; view: EventView; act: Act }
           {p.isOrganizer && <span className="tag">you</span>}
         </div>
         <div className="small muted" style={{ overflowWrap: "anywhere" }}>
-          {p.email} · {status} · {wishCount} {wishCount === 1 ? "wish" : "wishes"}
+          <span className="guest-admin-email">{p.email}</span>
+          <span className="guest-admin-sep"> · </span>
+          {status} · {wishCount} {wishCount === 1 ? "wish" : "wishes"}
         </div>
         {error && <div className="field-error">{error}</div>}
       </div>
