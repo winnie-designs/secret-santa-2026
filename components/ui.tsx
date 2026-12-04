@@ -44,6 +44,42 @@ function roundedRect(x: number, y: number, w: number, h: number, r: number) {
  * the corners sit a touch off-square, and the pen runs a little past where it started.
  * Returns the filled shape and the pen line (which carries the small overlap at the end).
  */
+/**
+ * A circle drawn in one pen stroke: stays round (no egg), with a faint wobble, and the pen
+ * runs a little past where it started, drifting just outside the first pass.
+ */
+function penCircle(cx: number, cy: number, rx: number, ry: number, seed: number) {
+  const rand = seeded(seed);
+  const start = rand() * Math.PI * 2;
+  const overlap = 0.28 + rand() * 0.22; // how far past the start the pen carries on, in radians
+  const sweep = Math.PI * 2 + overlap;
+  // Faint wobble from a couple of slow waves, kept to about 1.5% so the outline still reads as round.
+  const waves = [3, 5].map((k) => ({ k, amp: 0.006 + rand() * 0.006, phase: rand() * Math.PI * 2 }));
+  const steps = 40;
+  const pts: number[][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const a = start + sweep * t;
+    let s = 1;
+    for (const w of waves) s += w.amp * Math.sin(w.k * a + w.phase);
+    // Over the last stretch the pen drifts slightly outward, so the end overlaps rather than retraces.
+    const past = Math.max(0, (sweep * t - Math.PI * 2) / overlap);
+    const out = past * 1.4;
+    pts.push([cx + Math.cos(a) * (rx * s + out), cy + Math.sin(a) * (ry * s + out)]);
+  }
+  // Smooth curve through the points (Catmull-Rom as cubic Béziers).
+  const f = (v: number) => v.toFixed(2);
+  let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)},${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)},${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])},${f(p2[1])}`;
+  }
+  return d;
+}
+
 function penRect(x: number, y: number, w: number, h: number, r: number, seed: number) {
   r = Math.max(0, Math.min(r, h / 2, w / 2));
   const rand = seeded(seed);
@@ -189,6 +225,16 @@ export function Scribble({
         { d: r.pen, fill: "none", stroke: "pen", strokeWidth: width * 0.75 },
       ];
     }
+    // Circles (profile pictures and badges): one round pen stroke rather than the library's ellipse, which goes egg-shaped.
+    if (shape === "circle")
+      return [
+        {
+          d: penCircle(w / 2, h / 2, w / 2 - inset, h / 2 - inset, seedBase + (bump + hoverBump) * 7919),
+          fill: "none",
+          stroke: "pen",
+          strokeWidth: width,
+        },
+      ];
     const opts = {
       roughness,
       bowing,
@@ -201,7 +247,6 @@ export function Scribble({
     let d;
     if (shape === "line") d = gen.line(inset, h - inset, w - inset, h - inset - 0.5, opts);
     else if (shape === "underline") d = gen.line(4, h - 2, w - 4, h - 3, { ...opts, roughness: 0.8, bowing: 1.5 });
-    else if (shape === "circle") d = gen.ellipse(w / 2, h / 2, w - inset * 2, h - inset * 2, opts);
     else if (shape === "loop")
       d = gen.curve(loopPoints(w, h, opts.seed, pad), { ...opts, roughness: 0.7, bowing: 0.6, disableMultiStroke: true });
     else d = gen.path(roundedRect(inset, inset, w - inset * 2, h - inset * 2, radius), opts);
