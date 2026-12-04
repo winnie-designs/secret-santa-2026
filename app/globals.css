@@ -1605,12 +1605,23 @@ textarea.input {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* Phones: picture across the full card, name underneath */
+/* Phones: no card around it. The picture runs the width of the page, with the name,
+   description and link lined up under its left edge. */
 @media (max-width: 540px) {
   .event-card {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    padding: 16px 16px 18px;
+    gap: 14px;
+    padding: 0;
+  }
+  .event-card > .scribble {
+    display: none;
+  }
+  .event-card .event-card-text {
+    padding: 0;
+  }
+  .event-card .event-card-back {
+    margin: 0;
   }
 }
 
