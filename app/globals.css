@@ -2075,3 +2075,76 @@ textarea.input {
   max-width: min(100%, 180px);
   max-height: 140px;
 }
+
+/* Small screens: one section at a time, picked from the dock at the bottom.
+   Wider screens show every section and no dock. */
+.pane {
+  display: contents;
+}
+.dock,
+.pane-small-only {
+  display: none;
+}
+@media (max-width: 900px) {
+  .pane-off {
+    display: none;
+  }
+  .pane-small-only {
+    display: contents;
+  }
+  /* On the tabs without the greeting or countdown, drop the empty space they'd leave. */
+  .hero:not(:has(.pane:not(.pane-off))) {
+    display: none;
+  }
+  .hero:not(:has(.pane:not(.pane-off))) + .dash-grid {
+    margin-top: 30px;
+  }
+  /* The dock has the profile, so the top bar keeps just the bell. */
+  .topbar .profile-btn {
+    display: none;
+  }
+  .dash {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+  .toasts {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  /* Pinned to the bottom edge, with a soft shadow along its top. */
+  .dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 8px max(6px, calc((100vw - 520px) / 2)) calc(8px + env(safe-area-inset-bottom));
+    background: var(--paper);
+    box-shadow: 0 -2px 12px rgba(40, 30, 20, 0.08);
+  }
+  .dock-item {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .dock-label {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  /* The page you're on is red; the rest stay gray. */
+  .dock-item[aria-current="page"] {
+    color: var(--red-ink);
+  }
+  .profile-page {
+    position: relative;
+    display: grid;
+    gap: 18px;
+    padding: 22px 22px 26px;
+  }
+}

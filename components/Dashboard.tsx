@@ -15,6 +15,16 @@ import { Wishlist } from "./Wishlist";
 
 type Act = (body: { type: string } & Record<string, unknown>) => Promise<EventView>;
 
+/** On small screens the page is split into these, picked from the dock at the bottom. */
+type DockTab = "home" | "countdown" | "post" | "guests" | "profile";
+const DOCK: { tab: DockTab; label: string; icon: string }[] = [
+  { tab: "home", label: "Home", icon: "home" },
+  { tab: "countdown", label: "Countdown", icon: "clock" },
+  { tab: "post", label: "Post", icon: "plus" },
+  { tab: "guests", label: "Guests", icon: "partyHat" },
+  { tab: "profile", label: "Profile", icon: "user" },
+];
+
 export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myKey: string | null }) {
   const greeting = useFitOneLine<HTMLHeadingElement>(view.me.name);
   const toast = useToast();
@@ -23,6 +33,14 @@ export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myK
   const [hostTab, setHostTab] = useState<HostTab | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [addRequest, setAddRequest] = useState(0);
+  const [tab, setTab] = useState<DockTab>("home");
+  // Wider screens show everything at once; "pane-off" only hides a section on small screens.
+  const pane = (t: DockTab) => (tab === t ? "pane" : "pane pane-off");
+
+  function go(t: DockTab) {
+    setTab(t);
+    window.scrollTo({ top: 0 });
+  }
 
   // Default wishlist: your person's; then your own; for a host outside the draw, the first guest.
   const ownerId =
@@ -45,9 +63,16 @@ export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myK
     }
   }, [view.notices, toast]);
 
+  // Picking someone shows their wishlist. On small screens that may mean switching back to home first,
+  // so the scroll waits until the page has redrawn.
+  const [wishScroll, setWishScroll] = useState(0);
+  useEffect(() => {
+    if (wishScroll) document.getElementById("wishlist")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [wishScroll]);
   function pick(id: string) {
     setSelected(id);
-    document.getElementById("wishlist")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTab("home");
+    setWishScroll((n) => n + 1);
   }
 
   return (
@@ -76,43 +101,81 @@ export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myK
 
         <section className="hero">
           <div className="hero-main">
-            <h1 ref={greeting}>
-              merry crisis, <em>{firstName(view.me.name)}</em> <span className="sparkle">✨</span>
-            </h1>
-            <SleighCountdown start={view.createdAt} date={view.date} />
+            <div className={pane("home")}>
+              <h1 ref={greeting}>
+                merry crisis, <em>{firstName(view.me.name)}</em> <span className="sparkle">✨</span>
+              </h1>
+            </div>
+            <div className={pane("countdown")}>
+              <SleighCountdown start={view.createdAt} date={view.date} />
+            </div>
           </div>
-          <Friends className="friends" />
+          <div className={pane("home")}>
+            <Friends className="friends" />
+          </div>
         </section>
 
         <div className="dash-grid">
           <div className="side-col">
-            <EventCard view={view} />
-            <GuestList view={view} onPick={pick} onAdd={view.host ? () => setHostTab("guests") : undefined} />
-            {view.host && (
-              <div className="host-btn">
-                <Button variant="ghost" size="sm" onClick={() => setHostTab("overview")}>
-                  Host settings
-                  {view.host.drawIssue && <span className="issue-dot" aria-label="needs a look" />}
-                </Button>
-              </div>
-            )}
+            <div className={pane("home")}>
+              <EventCard view={view} />
+            </div>
+            <div className={pane("guests")}>
+              <GuestList view={view} onPick={pick} onAdd={view.host ? () => setHostTab("guests") : undefined} />
+              {view.host && (
+                <div className="host-btn">
+                  <Button variant="ghost" size="sm" onClick={() => setHostTab("overview")}>
+                    Host settings
+                    {view.host.drawIssue && <span className="issue-dot" aria-label="needs a look" />}
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="main-col">
-            <DetailsCard
-              view={view}
-              onSeeList={() => view.match && pick(view.match.id)}
-              onAddWish={() => {
-                if (!meId) return;
-                setSelected(meId);
-                setAddRequest((n) => n + 1);
-              }}
-            />
-            <Wishlist view={view} act={act} ownerId={ownerId} onSelect={pick} addRequest={addRequest} />
-            <Board view={view} act={act} />
+            <div className={pane("home")}>
+              <DetailsCard
+                view={view}
+                onSeeList={() => view.match && pick(view.match.id)}
+                onAddWish={() => {
+                  if (!meId) return;
+                  setSelected(meId);
+                  setAddRequest((n) => n + 1);
+                }}
+              />
+              <Wishlist view={view} act={act} ownerId={ownerId} onSelect={pick} addRequest={addRequest} />
+            </div>
+            <div className={pane("post")}>
+              <Board view={view} act={act} />
+            </div>
+            {/* Small screens only: the profile as its own page (wider screens open it from the top bar). */}
+            {tab === "profile" && (
+              <div className="pane pane-small-only">
+                <Sketch as="section" className="profile-page" aria-label="Your profile">
+                  <h2>Your profile</h2>
+                  <ProfileForm view={view} act={act} myKey={myKey} />
+                </Sketch>
+              </div>
+            )}
           </div>
         </div>
       </main>
+
+      <nav className="dock" aria-label="Sections">
+        {DOCK.map((d) => (
+          <button
+            key={d.tab}
+            type="button"
+            className="dock-item"
+            aria-current={tab === d.tab ? "page" : undefined}
+            onClick={() => go(d.tab)}
+          >
+            <Icon name={d.icon} size={24} />
+            <span className="dock-label">{d.label}</span>
+          </button>
+        ))}
+      </nav>
 
       {hostTab && view.host && (
         <HostSettings view={view} act={act} tab={hostTab} setTab={setHostTab} onClose={() => setHostTab(null)} />
@@ -512,6 +575,15 @@ function Notifications({ view, act }: { view: EventView; act: Act }) {
 /* --- Profile ------------------------------------------------------ */
 
 function ProfileModal({ view, act, myKey, onClose }: { view: EventView; act: Act; myKey: string | null; onClose: () => void }) {
+  return (
+    <Modal open onClose={onClose} title="Your profile">
+      <ProfileForm view={view} act={act} myKey={myKey} onClose={onClose} />
+    </Modal>
+  );
+}
+
+/** Name, email, photo and private link. In the modal it has Cancel and closes on save; on its own page it stays. */
+function ProfileForm({ view, act, myKey, onClose }: { view: EventView; act: Act; myKey: string | null; onClose?: () => void }) {
   const toast = useToast();
   const [name, setName] = useState(view.me.name);
   const [email, setEmail] = useState(view.me.email);
@@ -524,72 +596,73 @@ function ProfileModal({ view, act, myKey, onClose }: { view: EventView; act: Act
   const [shown, setShown] = useState<"link" | "qr" | null>(null);
 
   return (
-    <Modal open onClose={onClose} title="Your profile">
-      <form
-        className="stack"
-        style={{ gap: 22 }}
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setBusy(true);
-          setError(null);
-          try {
-            await act({ type: "profile", name, email, avatar: inDraw ? avatar ?? null : undefined });
-            toast("Profile saved.");
-            onClose();
-          } catch (err) {
-            setError((err as Error).message);
-            setBusy(false);
-          }
-        }}
-      >
-        {inDraw && <ImagePicker value={avatar} onChange={setAvatar} round height={104} label="Add a photo" max={500} />}
-        <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} />
-        <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        {link && (
-          <div className="stack" style={{ gap: 6 }}>
-            <span className="field-label">{view.host ? "Your host link" : "Your private link"}</span>
-            <span className="small muted">Open it on another device to get back in. Don’t share it.</span>
-            <div className="row wrap" style={{ gap: 18 }}>
-              <Quiet
-                icon="copy"
-                onClick={async () => {
-                  setShown("link");
-                  toast((await copy(link)) ? "Link copied." : "Couldn’t copy. Select the link instead.");
-                }}
-              >
-                Copy link
-              </Quiet>
-              <Quiet icon="qr" aria-expanded={shown === "qr"} onClick={() => setShown(shown === "qr" ? null : "qr")}>
-                {shown === "qr" ? "Hide QR code" : "Show QR code"}
-              </Quiet>
-            </div>
-            {shown === "link" && (
-              <Sketch className="linkbox linkbox-full">
-                <code>{link}</code>
-              </Sketch>
-            )}
-            {shown === "qr" && (
-              <div className="qr-panel">
-                <QrCode value={link} label={`QR code for your ${view.host ? "host" : "private"} link`} />
-                <span className="small muted">
-                  Point your phone’s camera at this and tap the link that pops up. It opens secret santeddy there, signed
-                  in as you.
-                </span>
-              </div>
-            )}
+    <form
+      className="stack"
+      style={{ gap: 22 }}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setError(null);
+        try {
+          await act({ type: "profile", name, email, avatar: inDraw ? avatar ?? null : undefined });
+          toast("Profile saved.");
+          if (onClose) onClose();
+          else setBusy(false);
+        } catch (err) {
+          setError((err as Error).message);
+          setBusy(false);
+        }
+      }}
+    >
+      {inDraw && <ImagePicker value={avatar} onChange={setAvatar} round height={104} label="Add a photo" max={500} />}
+      <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} />
+      <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      {link && (
+        <div className="stack" style={{ gap: 6 }}>
+          <span className="field-label">{view.host ? "Your host link" : "Your private link"}</span>
+          <span className="small muted">Open it on another device to get back in. Don’t share it.</span>
+          <div className="row wrap" style={{ gap: 18 }}>
+            <Quiet
+              icon="copy"
+              onClick={async () => {
+                setShown("link");
+                toast((await copy(link)) ? "Link copied." : "Couldn’t copy. Select the link instead.");
+              }}
+            >
+              Copy link
+            </Quiet>
+            <Quiet icon="qr" aria-expanded={shown === "qr"} onClick={() => setShown(shown === "qr" ? null : "qr")}>
+              {shown === "qr" ? "Hide QR code" : "Show QR code"}
+            </Quiet>
           </div>
-        )}
-        {error && <span className="field-error">{error}</span>}
-        <div className="sheet-actions" style={{ marginTop: 0 }}>
+          {shown === "link" && (
+            <Sketch className="linkbox linkbox-full">
+              <code>{link}</code>
+            </Sketch>
+          )}
+          {shown === "qr" && (
+            <div className="qr-panel">
+              <QrCode value={link} label={`QR code for your ${view.host ? "host" : "private"} link`} />
+              <span className="small muted">
+                Point your phone’s camera at this and tap the link that pops up. It opens secret santeddy there, signed
+                in as you.
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+      {error && <span className="field-error">{error}</span>}
+      <div className="sheet-actions" style={{ marginTop: 0 }}>
+        {onClose && (
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" disabled={busy}>
-            Save
-          </Button>
-        </div>
-      </form>
-    </Modal>
+        )}
+        <Button type="submit" disabled={busy}>
+          Save
+        </Button>
+      </div>
+    </form>
   );
 }
 
