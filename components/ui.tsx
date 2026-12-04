@@ -1051,9 +1051,9 @@ export function Lights({ className = "", style }: { className?: string; style?: 
 
 /** The three friends, each its own picture so they can tilt their heads in turn (see .friend in globals.css). */
 const FRIENDS = [
-  { src: "/art/friend-1.png", width: 195 },
-  { src: "/art/friend-2.png", width: 149 },
-  { src: "/art/friend-3.png", width: 156 },
+  { src: "/art/friend-1.png", width: 199 },
+  { src: "/art/friend-2.png", width: 150 },
+  { src: "/art/friend-3.png", width: 151 },
 ];
 export function Friends({ className = "" }: { className?: string }) {
   const total = FRIENDS.reduce((sum, f) => sum + f.width, 0);
