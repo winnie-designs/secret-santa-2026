@@ -879,12 +879,10 @@ textarea.input {
   .guests {
     padding: 16px 12px 12px;
   }
-  /* On small screens the guest list becomes rows of four faces ("See more" adds rows). */
+  /* On small screens the guest list becomes rows of faces, as many per row as the card fits. */
   .guests .guest-stack {
     display: grid;
-    /* Each face gets at most 84px, so on wider screens they stay grouped instead of spreading out. */
-    grid-template-columns: repeat(4, minmax(0, 84px));
-    justify-content: start;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
     gap: 10px 6px;
     padding: 4px 0;
   }
@@ -905,26 +903,9 @@ textarea.input {
   .guests .guest .guest-meta {
     display: none !important;
   }
-  /* Four faces, then "See more". */
-  .guests .guest-stack:not(.show-all) > .guest:nth-child(n + 5) {
-    display: none;
-  }
 }
-/* Wide screens list every guest, so there's nothing to see more of. */
-@media (min-width: 901px) {
-  .guest-actions .guest-more {
-    display: none;
-  }
-  .guest-actions.no-add:has(.guest-more:only-child) {
-    display: none;
-  }
-}
-/* "See more" and "Add a guest" under the guest list. */
+/* "Add a guest" under the guest list. */
 .guest-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 16px;
   padding: 12px 8px 0;
 }
 .guest {

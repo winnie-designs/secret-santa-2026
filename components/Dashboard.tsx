@@ -166,9 +166,6 @@ function EventCard({ view }: { view: EventView }) {
 
 /* --- Guest list (left column) ------------------------------------- */
 
-/** Keep in step with the guest-stack rule in globals.css (nth-child(n + 5)). */
-const GUESTS_SHOWN = 4;
-
 function GuestList({
   view,
   onPick,
@@ -179,10 +176,6 @@ function GuestList({
   onAdd?: () => void;
 }) {
   const joined = view.participants.filter((p) => p.joined).length;
-  // On phones and small screens the first four guests show and the rest wait behind "See more"
-  // (the CSS hides them); on wide screens everyone shows.
-  const [showAll, setShowAll] = useState(false);
-  const extra = view.participants.length - GUESTS_SHOWN;
   return (
     <Sketch as="aside" className="guests" aria-label="Guest list">
       <div className="spread" style={{ padding: "0 8px 10px" }}>
@@ -191,7 +184,7 @@ function GuestList({
           {joined}/{view.participants.length} joined
         </span>
       </div>
-      <div className={`stack guest-stack ${showAll ? "show-all" : ""}`} style={{ gap: 2 }}>
+      <div className="stack guest-stack" style={{ gap: 2 }}>
         {view.participants.map((p) => {
           const count = view.wishes.filter((w) => w.ownerId === p.id).length;
           const isMe = p.id === view.me.participantId;
@@ -215,18 +208,11 @@ function GuestList({
           );
         })}
       </div>
-      {(extra > 0 || onAdd) && (
-        <div className={`guest-actions ${onAdd ? "" : "no-add"}`}>
-          {extra > 0 && (
-            <Quiet className="guest-more" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
-              {showAll ? "See less" : "See more"}
-            </Quiet>
-          )}
-          {onAdd && (
-            <Quiet icon="plus" circleIcon onClick={onAdd}>
-              Add a guest
-            </Quiet>
-          )}
+      {onAdd && (
+        <div className="guest-actions">
+          <Quiet icon="plus" circleIcon onClick={onAdd}>
+            Add a guest
+          </Quiet>
         </div>
       )}
     </Sketch>
