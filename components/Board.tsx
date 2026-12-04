@@ -108,7 +108,7 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
         />
         {photo && <PhotoPreview src={photo} onRemove={() => setPhoto(null)} />}
         {!popup && composerActions}
-        <Scribble radius={14} stroke="var(--ink)" roughness={1} />
+        <Scribble radius={14} stroke="var(--ink)" roughness={1} width={popup ? PEN * 0.55 : undefined} />
       </div>
       {popup && composerActions}
     </div>
