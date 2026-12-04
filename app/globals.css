@@ -87,6 +87,11 @@ textarea,
 code {
   text-transform: none;
 }
+/* The grey hints in empty boxes read in lowercase like everything else. */
+input::placeholder,
+textarea::placeholder {
+  text-transform: lowercase;
+}
 
 ::selection {
   background: #fbd3cc;

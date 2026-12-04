@@ -95,7 +95,7 @@ export function Board({ view, act }: { view: EventView; act: Act }) {
             aria-label="Write a post"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Write something for the group…"
+            placeholder="Write something naughty or nice for the group…"
             rows={3}
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) post();
