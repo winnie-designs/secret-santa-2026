@@ -851,7 +851,7 @@ textarea.input {
     grid-column: 1 / -1;
     margin-top: 4px;
   }
-  /* A full or long name: the greeting gets the whole width and the friends sit underneath it. */
+  /* A first name over 8 letters: the greeting gets the whole width and the friends sit underneath it, centred. */
   .hero-long-name h1 .sparkle {
     padding-right: 0;
   }
