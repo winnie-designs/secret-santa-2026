@@ -858,7 +858,7 @@ textarea.input {
   .hero-long-name .friends {
     grid-row: 2;
     grid-column: 1 / -1;
-    justify-self: start;
+    justify-self: center;
   }
 }
 
