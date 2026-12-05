@@ -102,7 +102,8 @@ export function Dashboard({ view, act, myKey }: { view: EventView; act: Act; myK
           </div>
         </header>
 
-        <section className="hero">
+        {/* A full name, or a long one, leaves no room for the friends beside the greeting on phones: they go underneath. */}
+        <section className={`hero ${/\s/.test(view.me.name.trim()) || view.me.name.trim().length > 8 ? "hero-long-name" : ""}`}>
           <div className="hero-main">
             <div className={pane("home")}>
               <h1 ref={greeting}>

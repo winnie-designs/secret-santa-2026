@@ -851,6 +851,15 @@ textarea.input {
     grid-column: 1 / -1;
     margin-top: 4px;
   }
+  /* A full or long name: the greeting gets the whole width and the friends sit underneath it. */
+  .hero-long-name h1 .sparkle {
+    padding-right: 0;
+  }
+  .hero-long-name .friends {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
 }
 
 /* The countdown tab (small screens): the friends centred over the countdown, the pair centred
